@@ -41,7 +41,7 @@ publish. No deploy, and nothing a customer sees changes until they press Publish
 ```osy
 // app.osy
 use Osysharp.Blocks;
-use Osysharp.PageBuilder@1;
+use Osysharp.PageBuilder@2;
 ```
 
 ```osy
@@ -63,11 +63,10 @@ dates are never shown to them, whatever reads the tables.
 
 ## Source
 
-- `model/ui/Desk.osy` — the desk: `PagesDesk`, the region editor, the preview, the field editors.
-- `model/ui/Menu.osy` — the menu's list editor (`PagesMenuEditor`).
-- `model/ui/SiteLook.osy` — `SiteLook()`: the live version's theme variant, and the preview banner.
-- `model/Pictures.osy` — uploads for a picture field.
-- `model/Words.osy` — the Markdown editor's scratch copy of a field's words while they are written.
+- `model/PagesDesk.osy` — the desk (`PagesDesk`, the one piece an app places). The rest are the desk's own, internal: the region editor, the page and mail previews, the field editors, the picture upload and the menu's list editor, one file each.
+- `model/SiteLook.osy` — `SiteLook()`: the live version's theme variant, and the preview banner.
+- `model/PagesEditing.osy` — uploads for a picture field, and the desk's reads of a region and a draft block; `model/PagesDeskWords.osy` — how the desk words things.
+- `model/PagesWordsDraft.osy` — the Markdown editor's scratch copy of a field's words while they are written.
 - `locales/sv.osy` — Swedish.
 - `tests/` — a café whose front page and campaign pages staff arrange: the functions (`pages.test.osy`) and the desk on
   screen (`pages-ui.test.osy`, `osy test --pixels`).

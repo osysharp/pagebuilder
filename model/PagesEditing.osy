@@ -1,0 +1,90 @@
+namespace Osysharp.PageBuilder;
+
+using Osysharp.Blocks;
+
+/// What the page desk does to a site's pages beyond one block's words: the regions a look declares, a page's address for
+/// a key, a picture uploaded into a block, and a draft block's values read as text.
+public static class PagesEditing {
+  /// The desk's doors — the words editor's and the picture upload's, which its page calls from the browser — are open to
+  /// whoever the app says arranges the pages (`ArrangesPages`, Osysharp.Blocks' one question) and refuse anyone else
+  /// before they read or write anything.
+  internal static void RefuseAllButArrangers() {
+    if (!ArrangesPages) { throw new NotAuthorized("Only someone who arranges the site's pages may change them."); }
+  }
+
+  /// The regions as `look` declares them: for each name, that look's region, else the app's own of that name. A region of
+  /// one name in two looks is one arrangement — what it allows and its default are the look's.
+  internal static List<RegionSpec> RegionsOfLook(List<RegionSpec> all, string look) {
+    List<RegionSpec> found = [];
+    foreach (var name in all.Select(r => r.Name).Distinct().ToList()) {
+      var mine = all.FirstOrDefault(r => r.Name == name && r.Look == look) ?? all.FirstOrDefault(r => r.Name == name && r.Look == "");
+      if (mine != null) { found.Add(mine); }
+    }
+    return found;
+  }
+
+  /// A keyed region's page for one key: `/c/{slug}` with `christmas-gifts` → `/c/christmas-gifts`.
+  internal static string PageFor(string route, string key) {
+    var open = route.IndexOf("{");
+    if (open < 0) { return route; }
+    var close = route.IndexOf("}", open);
+    return close < 0 ? route : route.Substring(0, open) + key + route.Substring(close + 1);
+  }
+
+  /// "Christmas gifts!" → "christmas-gifts" — a page address staff can type as words.
+  internal static string Slug(string words) {
+    return Regex.Replace(words.Trim().ToLower(), "[^a-z0-9]+", "-").Trim('-');
+  }
+
+  /// A placed block's value of `name`, as text, or null.
+  internal static string? TextOf(DraftBlockView b, string name) {
+    return b.Values.FirstOrDefault(v => v.Name == name)?.Text;
+  }
+
+  /// A placed block's picked row for `name`, as text, or "".
+  internal static string PickedRefOf(DraftBlockView b, string name) {
+    var r = b.Values.FirstOrDefault(v => v.Name == name)?.Ref;
+    return r == null ? "" : r.Value.ToString();
+  }
+
+  /// An entry's value of `name` — "" when it has none.
+  internal static string TextOrEmpty(DraftBlockView b, string name) {
+    return b.Values.FirstOrDefault(v => v.Name == name)?.Text ?? "";
+  }
+
+  // A photograph staff upload for a block — copied into the app's PUBLIC file store (`public/pages/…`), where every
+  // visitor may fetch it, and saved as the block's `Picture`: its address.
+  //
+  // ⚑ THE GATE IS THE CALLER, THEN THE UPLOAD, THEN THE DRAFT. A signed-in customer is refused before anything is read
+  //   (`RefuseAllButArrangers`); the path comes from the browser, so only the caller's own private upload, just made
+  //   (`File.IsOwnUpload`), is copied — never a private file of the app's, nor someone else's upload; and the picture is
+  //   written only for a placed block the caller can read in a DRAFT. So nobody but the staff who arrange the pages can
+  //   put files on the shop's public store, and only files they have just uploaded.
+  //
+  // SECURITY-INVARIANT(a-picture-upload-publishes-only-the-callers-own-upload): `UploadPicture` copies into `public/pages/`
+  //   only a path under `uploads/` that `File.IsOwnUpload` says the caller made and that is still there, and uses it up. ⛔ Dropping the check lets
+  //   an arranger publish any file in the app's store by naming its path. Guarded by tests/pages.test.osy
+  //   (a_picture_upload_publishes_only_the_callers_own_fresh_upload).
+
+  /// Puts the caller's own photograph, just uploaded privately, on `param` of a placed block: copied into the public
+  /// store and saved as the block's picture, and the upload is used up. Answers why not, or "". Only for whoever arranges
+  /// the pages.
+  [Server]
+  public static string UploadPicture(Guid placedId, string param, string uploadedPath) {
+    RefuseAllButArrangers();
+    if (!uploadedPath.StartsWith("uploads/") || !File.IsOwnUpload(uploadedPath) || !File.Exists(uploadedPath)) {
+      return "Upload the picture again, from this page.";
+    }
+    var placed = PlacedBlock.Include(b => b.Arrangement).Single(b => b.Id == placedId);
+    if (placed.Arrangement.Stage != ArrangementStage.Draft) { return "Only a draft can be changed — open the region to edit it."; }
+    var dot = uploadedPath.LastIndexOf('.');
+    var ext = dot < 0 ? ".jpg" : uploadedPath.Substring(dot).ToLower();
+    if (ext != ".jpg" && ext != ".jpeg" && ext != ".png" && ext != ".webp") {
+      return "A picture is a JPEG, a PNG or a WebP.";
+    }
+    var path = $"public/pages/{Security.RandomHex(10)}{ext}";
+    File.WriteAllBytes(path, File.ReadAllBytes(uploadedPath));
+    File.Delete(uploadedPath);
+    return SaveBlockValue(placedId, Session.Language, new BlockValue { Name = param, Text = File.Url(path) });
+  }
+}

@@ -1,0 +1,21 @@
+# restructure.map — written by `osy restructure --apply`: old key -> new key, one line per moved declaration.
+# Read by the deploy and by repository checks that key by name. Keep it until the deployed move has passed them.
+Osysharp.PageBuilder.DropPagesWords -> Osysharp.PageBuilder.PagesWordsDraft.Drop
+Osysharp.PageBuilder.InTheMail -> Osysharp.PageBuilder.PagesDeskWords.InTheMail
+Osysharp.PageBuilder.LookName -> Osysharp.PageBuilder.PagesDeskWords.LookName
+Osysharp.PageBuilder.MenuValue -> Osysharp.PageBuilder.PagesEditing.TextOrEmpty
+Osysharp.PageBuilder.OpenPagesWords -> Osysharp.PageBuilder.PagesWordsDraft.Open
+Osysharp.PageBuilder.PageOf -> Osysharp.PageBuilder.PagesEditing.PageFor
+Osysharp.PageBuilder.PageSlug -> Osysharp.PageBuilder.PagesEditing.Slug
+Osysharp.PageBuilder.PagesUploadPicture -> Osysharp.PageBuilder.PagesEditing.UploadPicture
+Osysharp.PageBuilder.PreviewSentence -> Osysharp.PageBuilder.PagesDeskWords.PreviewSentence
+Osysharp.PageBuilder.RefOf -> Osysharp.PageBuilder.PagesEditing.PickedRefOf
+Osysharp.PageBuilder.RegionState -> Osysharp.PageBuilder.PagesDeskWords.RegionState
+Osysharp.PageBuilder.RegionsIn -> Osysharp.PageBuilder.PagesEditing.RegionsOfLook
+Osysharp.PageBuilder.Said -> Osysharp.PageBuilder.PagesDeskWords.Said
+Osysharp.PageBuilder.SavePagesWords -> Osysharp.PageBuilder.PagesWordsDraft.Save
+Osysharp.PageBuilder.ValueOf -> Osysharp.PageBuilder.PagesEditing.TextOf
+Osysharp.PageBuilder.VersionSentence -> Osysharp.PageBuilder.PagesDeskWords.VersionSentence
+Osysharp.PageBuilder.VersionState -> Osysharp.PageBuilder.PagesDeskWords.VersionState
+Osysharp.PageBuilder.WhereItIs -> Osysharp.PageBuilder.PagesDeskWords.WhereItIs
+Osysharp.PageBuilder.Words -> Osysharp.PageBuilder.PagesDeskWords.Titled

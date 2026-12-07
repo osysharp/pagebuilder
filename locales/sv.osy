@@ -4,11 +4,93 @@
 // Source language: en.
 
 translations sv {
-  // ── InTheMail ──
-  /// InTheMail · text on the page
+  // ── ConfirmStep ──
+  /// ConfirmStep · a button's label · at most ~12 characters
+  /// shown through Button.label
+  /// also in SettingNumber
+  /// also in SettingText
+  /// also in PagesDesk
+  button "Cancel" => "Avbryt";
+
+  // ── Osysharp.PageBuilder.PagesDeskWords.InTheMail ──
+  /// Osysharp.PageBuilder.PagesDeskWords.InTheMail · text on the page
   /// placeholders: {spoken} = spoken (string)
   /// shown through InTheMail()
   text "In the mail {spoken}" => "I mejlet {spoken}";
+
+  // ── Osysharp.PageBuilder.PagesDeskWords.PreviewSentence ──
+  /// Osysharp.PageBuilder.PagesDeskWords.PreviewSentence · text on the page
+  /// placeholders: {version} = version (string)
+  /// shown through PreviewSentence()
+  text "Previewing {version} as it is now" => "Förhandsvisar {version} som den är nu";
+  /// Osysharp.PageBuilder.PagesDeskWords.PreviewSentence · text on the page
+  /// placeholders: {version} = version (string)
+  /// shown through PreviewSentence()
+  text "Previewing {version} as it is now, with drafts" => "Förhandsvisar {version} som den är nu, med utkast";
+  /// Osysharp.PageBuilder.PagesDeskWords.PreviewSentence · text on the page
+  /// placeholders: {version} = version (string), {day} = day (string)
+  /// shown through PreviewSentence()
+  text "Previewing {version} as of {day}" => "Förhandsvisar {version} per {day}";
+  /// Osysharp.PageBuilder.PagesDeskWords.PreviewSentence · text on the page
+  /// placeholders: {version} = version (string), {day} = day (string)
+  /// shown through PreviewSentence()
+  text "Previewing {version} as of {day}, with drafts" => "Förhandsvisar {version} per {day}, med utkast";
+
+  // ── Osysharp.PageBuilder.PagesDeskWords.RegionState ──
+  /// Osysharp.PageBuilder.PagesDeskWords.RegionState · a label (a field, a list item, a menu entry) · at most ~14 characters
+  /// shown through RegionState()
+  label "Arranged" => "Ordnad";
+  /// Osysharp.PageBuilder.PagesDeskWords.RegionState · a label (a field, a list item, a menu entry) · at most ~26 characters
+  /// shown through RegionState()
+  label "As the code has it" => "Som i koden";
+  /// Osysharp.PageBuilder.PagesDeskWords.RegionState · a label (a field, a list item, a menu entry) · at most ~27 characters
+  /// shown through RegionState()
+  label "Draft not published" => "Utkast ej publicerat";
+
+  // ── Osysharp.PageBuilder.PagesDeskWords.VersionSentence ──
+  /// Osysharp.PageBuilder.PagesDeskWords.VersionSentence · a subtitle
+  /// shown through VersionSentence()
+  subtitle "Customers see this version whenever no scheduled version is live." => "Kunderna ser den här versionen när ingen schemalagd version är live.";
+  /// Osysharp.PageBuilder.PagesDeskWords.VersionSentence · a subtitle
+  /// placeholders: {from} = from (string), {until} = until (string)
+  /// shown through VersionSentence()
+  subtitle "Live from {from} until {until}." => "Live från {from} till {until}.";
+  /// Osysharp.PageBuilder.PagesDeskWords.VersionSentence · a subtitle
+  /// placeholders: {from} = from (string)
+  /// shown through VersionSentence()
+  subtitle "Live from {from}." => "Live från {from}.";
+  /// Osysharp.PageBuilder.PagesDeskWords.VersionSentence · a subtitle
+  /// shown through VersionSentence()
+  subtitle "Not live — only staff previewing it see it." => "Inte live – bara personal som förhandsvisar den ser den.";
+
+  // ── Osysharp.PageBuilder.PagesDeskWords.VersionState ──
+  /// Osysharp.PageBuilder.PagesDeskWords.VersionState · a button's label · at most ~10 characters
+  /// shown through VersionState()
+  button "Live" => "Live";
+  /// Osysharp.PageBuilder.PagesDeskWords.VersionState · a button's label · at most ~14 characters
+  /// shown through VersionState()
+  button "Live now" => "Live nu";
+  /// Osysharp.PageBuilder.PagesDeskWords.VersionState · a button's label · at most ~14 characters
+  /// shown through VersionState()
+  button "Not live" => "Inte live";
+  /// Osysharp.PageBuilder.PagesDeskWords.VersionState · a button's label · at most ~15 characters
+  /// shown through VersionState()
+  button "Scheduled" => "Schemalagd";
+
+  // ── Osysharp.PageBuilder.PagesDeskWords.WhereItIs ──
+  /// Osysharp.PageBuilder.PagesDeskWords.WhereItIs · text on the page
+  /// placeholders: {page} = page (string)
+  /// shown through WhereItIs()
+  text "On {page}" => "På {page}";
+  /// Osysharp.PageBuilder.PagesDeskWords.WhereItIs · text on the page
+  /// placeholders: {page} = page (string)
+  /// shown through WhereItIs()
+  text "One page per address — {page}" => "En sida per adress – {page}";
+
+  // ── Osysharp.PageBuilder.PagesEditing.UploadPicture ──
+  /// Osysharp.PageBuilder.PagesEditing.UploadPicture · text on the page
+  /// shown through UploadPicture()
+  text "A picture is a JPEG, a PNG or a WebP." => "En bild är en JPEG, en PNG eller en WebP.";
 
   // ── PagesDesk ──
   /// PagesDesk · a control's name for screen readers
@@ -37,18 +119,11 @@ translations sv {
   /// PagesDesk · a button's label · at most ~13 characters
   /// shown through Button.label
   button "Arrange" => "Ordna";
-  /// PagesDesk · a button's label · at most ~12 characters
-  /// shown through Button.label
-  /// beside: "16rem", "Make the copy"
-  /// also in PagesRegionEditor
-  /// also in PagesInspector
-  /// also in PagesMenuEditor
-  button "Cancel" => "Avbryt";
   /// PagesDesk · a button's label · at most ~10 characters
   /// shown through Button.label
   button "Edit" => "Ändra";
   /// PagesDesk · a button's label · at most ~21 characters
-  /// placeholders: {LookName} = LookName(…) (string)
+  /// placeholders: {LookName} = PagesDeskWords.LookName(…) (string)
   /// shown through Button.label
   button "Keep {LookName}" => "Behåll {LookName}";
   /// PagesDesk · a button's label · at most ~23 characters
@@ -83,7 +158,7 @@ translations sv {
   /// beside: "As of", "With drafts", "Open the site"
   button "Stop previewing" => "Sluta förhandsvisa";
   /// PagesDesk · a button's label · at most ~28 characters
-  /// placeholders: {LookName} = LookName(…) (string)
+  /// placeholders: {LookName} = PagesDeskWords.LookName(…) (string)
   /// shown through Button.label
   button "Switch to {LookName}" => "Byt till {LookName}";
   /// PagesDesk · a button's label · at most ~15 characters
@@ -165,7 +240,7 @@ translations sv {
   /// PagesDesk · text on the page
   text "this" => "det här";
   /// PagesDesk · text on the page
-  /// placeholders: {LookName} = LookName(…) (string), {value} = … (string)
+  /// placeholders: {LookName} = PagesDeskWords.LookName(…) (string), {value} = … (string)
   text "{LookName} has no design for {value}. They stay in the arrangement and are not shown while the version wears it:" => "{LookName} har ingen design för {value}. De ligger kvar i uppställningen men visas inte medan versionen har det utseendet:";
   /// PagesDesk · a title
   /// shown through EmptyState.title
@@ -262,10 +337,20 @@ translations sv {
   accessibleName "Show the mail" => "Visa mejlet";
   /// PagesMailPreview · a control's name for screen readers
   accessibleName "The mail's plain text" => "Mejlets rena text";
+  /// PagesMailPreview · a button's label · at most ~11 characters
+  /// shown through Button.label
+  /// beside: "Wide", "Plain text"
+  /// also in PagesPreview
+  button "Phone" => "Mobil";
   /// PagesMailPreview · a button's label · at most ~16 characters
   /// shown through Button.label
   /// beside: "Phone", "Wide"
   button "Plain text" => "Ren text";
+  /// PagesMailPreview · a button's label · at most ~10 characters
+  /// shown through Button.label
+  /// beside: "Phone", "Plain text"
+  /// also in PagesPreview
+  button "Wide" => "Bred";
   /// PagesMailPreview · text on the page
   /// shown through EmptyState.body
   text "The mail is previewed for something real — once there is one (an order), it shows here." => "Mejlet förhandsvisas för något verkligt – när det finns ett (en order) visas det här.";
@@ -277,13 +362,16 @@ translations sv {
   /// PagesMenuEditor · a control's name for screen readers
   accessibleName "A new entry" => "En ny post";
   /// PagesMenuEditor · a control's name for screen readers
+  /// also in PagesRegionEditor
+  accessibleName "Before it can go live" => "Innan det kan bli live";
+  /// PagesMenuEditor · a control's name for screen readers
   accessibleName "Change the entry" => "Ändra posten";
   /// PagesMenuEditor · a control's name for screen readers
   /// placeholders: {title} = title (string)
   accessibleName "Editing {title}" => "Ändrar {title}";
   /// PagesMenuEditor · a control's name for screen readers
-  /// placeholders: {value} = … (int), {MenuValue} = MenuValue(…) (string) — {value} is a count: give one text per plural form
-  accessibleName "Entry {value}: {MenuValue}" => { one: "Post {value}: {MenuValue}", other: "Post {value}: {MenuValue}" };
+  /// placeholders: {value} = … (int), {TextOrEmpty} = PagesEditing.TextOrEmpty(…) (string) — {value} is a count: give one text per plural form
+  accessibleName "Entry {value}: {TextOrEmpty}" => { one: "Post {value}: {TextOrEmpty}", other: "Post {value}: {TextOrEmpty}" };
   /// PagesMenuEditor · a control's name for screen readers
   /// beside: "Publish"
   accessibleName "The menu's entries" => "Menyns poster";
@@ -294,6 +382,15 @@ translations sv {
   /// shown through Button.label
   /// beside: "Cancel"
   button "Add it" => "Lägg till";
+  /// PagesMenuEditor · a button's label · at most ~31 characters
+  /// shown through Button.label
+  /// beside: "Publish", "Throw the draft away"
+  /// also in PagesRegionEditor
+  button "Back to the code's own" => "Tillbaka till kodens";
+  /// PagesMenuEditor · a button's label · at most ~10 characters
+  /// shown through Button.label
+  /// also in PagesRegionEditor
+  button "Down" => "Ner";
   /// PagesMenuEditor · a button's label · at most ~10 characters
   /// shown through Button.label
   /// beside: "Change", "Take out"
@@ -304,10 +401,29 @@ translations sv {
   /// PagesMenuEditor · a button's label · at most ~14 characters
   /// shown through Button.label
   button "Move out" => "Flytta ut";
+  /// PagesMenuEditor · a button's label · at most ~13 characters
+  /// shown through Button.label
+  /// beside: "Throw the draft away", "Back to the code's own"
+  /// also in PagesRegionEditor
+  button "Publish" => "Publicera";
   /// PagesMenuEditor · a button's label · at most ~10 characters
   /// shown through Button.label
   /// beside: "Change", "Take out"
   button "Show" => "Visa";
+  /// PagesMenuEditor · a button's label · at most ~14 characters
+  /// shown through Button.label
+  /// beside: "Change"
+  /// also in PagesRegionEditor
+  button "Take out" => "Ta bort";
+  /// PagesMenuEditor · a button's label · at most ~28 characters
+  /// shown through Button.label
+  /// beside: "Publish", "Back to the code's own"
+  /// also in PagesRegionEditor
+  button "Throw the draft away" => "Släng utkastet";
+  /// PagesMenuEditor · a button's label · at most ~8 characters
+  /// shown through Button.label
+  /// also in PagesRegionEditor
+  button "Up" => "Upp";
   /// PagesMenuEditor · a hint under a field
   /// shown through Field.hint
   /// beside: "Words", "Shows from", "Save"
@@ -323,6 +439,14 @@ translations sv {
   /// PagesMenuEditor · a label (a field, a list item, a menu entry) · at most ~18 characters
   /// shown through Badge.label
   label "Another site" => "Annan webbplats";
+  /// PagesMenuEditor · a label (a field, a list item, a menu entry) · at most ~21 characters
+  /// shown through Badge.label
+  /// also in PagesRegionEditor
+  label "Changed in code" => "Ändrat i koden";
+  /// PagesMenuEditor · a label (a field, a list item, a menu entry) · at most ~11 characters
+  /// shown through Badge.label
+  /// also in PagesRegionEditor
+  label "Dated" => "Daterat";
   /// PagesMenuEditor · a label (a field, a list item, a menu entry) · at most ~13 characters
   /// shown through Field.label
   /// beside: "Words", "Shows from", "Save"
@@ -355,9 +479,15 @@ translations sv {
   /// beside: "Shows from"
   placeholder "For as long as the menu" => "Så länge menyn finns";
   /// PagesMenuEditor · text on the page
+  /// also in PagesRegionEditor
+  text "A draft: nobody sees it until you publish it." => "Ett utkast: ingen ser det förrän du publicerar det.";
+  /// PagesMenuEditor · text on the page
   text "Opens the entries inside it" => "Öppnar posterna under den";
   /// PagesMenuEditor · text on the page
   text "The menu is empty — add an entry." => "Menyn är tom – lägg till en post.";
+  /// PagesMenuEditor · text on the page
+  /// also in PagesRegionEditor
+  text "Words in" => "Text på";
 
   // ── PagesPictureUpload ──
   /// PagesPictureUpload · text on the page
@@ -366,16 +496,6 @@ translations sv {
   // ── PagesPreview ──
   /// PagesPreview · a control's name for screen readers
   accessibleName "Preview" => "Förhandsvisning";
-  /// PagesPreview · a button's label · at most ~11 characters
-  /// shown through Button.label
-  /// beside: "Wide"
-  /// also in PagesMailPreview
-  button "Phone" => "Mobil";
-  /// PagesPreview · a button's label · at most ~10 characters
-  /// shown through Button.label
-  /// beside: "Phone"
-  /// also in PagesMailPreview
-  button "Wide" => "Bred";
   /// PagesPreview · a hint under a field
   /// shown through Field.hint
   hint "Type the address of one of these pages." => "Skriv adressen till en av de här sidorna.";
@@ -394,9 +514,6 @@ translations sv {
   /// placeholders: {title} = title (string)
   accessibleName "Arranging {title}" => "Ordnar {title}";
   /// PagesRegionEditor · a control's name for screen readers
-  /// also in PagesMenuEditor
-  accessibleName "Before it can go live" => "Innan det kan bli live";
-  /// PagesRegionEditor · a control's name for screen readers
   /// placeholders: {value} = … (int), {b.Label} = b.Label (string) — {value} is a count: give one text per plural form
   accessibleName "Block {value}: {b.Label}" => "Block {value}: {b.Label}";
   /// PagesRegionEditor · a control's name for screen readers
@@ -408,43 +525,6 @@ translations sv {
   /// PagesRegionEditor · a button's label · at most ~17 characters
   /// shown through Button.label
   button "Add a block" => "Lägg till ett block";
-  /// PagesRegionEditor · a button's label · at most ~31 characters
-  /// shown through Button.label
-  /// beside: "Publish", "Throw the draft away"
-  /// also in PagesMenuEditor
-  button "Back to the code's own" => "Tillbaka till kodens";
-  /// PagesRegionEditor · a button's label · at most ~10 characters
-  /// shown through Button.label
-  /// beside: "Up"
-  /// also in PagesMenuEditor
-  button "Down" => "Ner";
-  /// PagesRegionEditor · a button's label · at most ~13 characters
-  /// shown through Button.label
-  /// beside: "Throw the draft away", "Back to the code's own"
-  /// also in PagesMenuEditor
-  button "Publish" => "Publicera";
-  /// PagesRegionEditor · a button's label · at most ~14 characters
-  /// shown through Button.label
-  /// also in PagesMenuEditor
-  button "Take out" => "Ta bort";
-  /// PagesRegionEditor · a button's label · at most ~28 characters
-  /// shown through Button.label
-  /// beside: "Publish", "Back to the code's own"
-  /// also in PagesMenuEditor
-  button "Throw the draft away" => "Släng utkastet";
-  /// PagesRegionEditor · a button's label · at most ~8 characters
-  /// shown through Button.label
-  /// beside: "Down"
-  /// also in PagesMenuEditor
-  button "Up" => "Upp";
-  /// PagesRegionEditor · a label (a field, a list item, a menu entry) · at most ~21 characters
-  /// shown through Badge.label
-  /// also in PagesMenuEditor
-  label "Changed in code" => "Ändrat i koden";
-  /// PagesRegionEditor · a label (a field, a list item, a menu entry) · at most ~11 characters
-  /// shown through Badge.label
-  /// also in PagesMenuEditor
-  label "Dated" => "Daterat";
   /// PagesRegionEditor · a label (a field, a list item, a menu entry) · at most ~28 characters
   /// shown through Badge.label
   label "No longer in the app" => "Finns inte längre";
@@ -455,66 +535,27 @@ translations sv {
   /// shown through note
   note "Published — customers see it while this version is live." => "Publicerat – kunderna ser det medan den här versionen är live.";
   /// PagesRegionEditor · text on the page
-  /// also in PagesMenuEditor
-  text "A draft: nobody sees it until you publish it." => "Ett utkast: ingen ser det förrän du publicerar det.";
-  /// PagesRegionEditor · text on the page
   /// beside: "Cancel"
   text "Add a block" => "Lägg till ett block";
   /// PagesRegionEditor · text on the page
   /// shown through EmptyState.body
   text "Add one — this region shows nothing until you do." => "Lägg till ett – ytan visar ingenting förrän du gör det.";
-  /// PagesRegionEditor · text on the page
-  /// also in PagesMenuEditor
-  text "Words in" => "Text på";
   /// PagesRegionEditor · a title
   /// shown through EmptyState.title
   title "No blocks" => "Inga block";
 
-  // ── PagesUploadPicture ──
-  /// PagesUploadPicture · text on the page
-  /// shown through PagesUploadPicture()
-  text "A picture is a JPEG, a PNG or a WebP." => "En bild är en JPEG, en PNG eller en WebP.";
-
-  // ── PreviewSentence ──
-  /// PreviewSentence · text on the page
-  /// placeholders: {version} = version (string)
-  /// shown through PreviewSentence()
-  text "Previewing {version} as it is now" => "Förhandsvisar {version} som den är nu";
-  /// PreviewSentence · text on the page
-  /// placeholders: {version} = version (string)
-  /// shown through PreviewSentence()
-  text "Previewing {version} as it is now, with drafts" => "Förhandsvisar {version} som den är nu, med utkast";
-  /// PreviewSentence · text on the page
-  /// placeholders: {version} = version (string), {day} = day (string)
-  /// shown through PreviewSentence()
-  text "Previewing {version} as of {day}" => "Förhandsvisar {version} per {day}";
-  /// PreviewSentence · text on the page
-  /// placeholders: {version} = version (string), {day} = day (string)
-  /// shown through PreviewSentence()
-  text "Previewing {version} as of {day}, with drafts" => "Förhandsvisar {version} per {day}, med utkast";
-
-  // ── RegionState ──
-  /// RegionState · a label (a field, a list item, a menu entry) · at most ~14 characters
-  /// shown through RegionState()
-  label "Arranged" => "Ordnad";
-  /// RegionState · a label (a field, a list item, a menu entry) · at most ~26 characters
-  /// shown through RegionState()
-  label "As the code has it" => "Som i koden";
-  /// RegionState · a label (a field, a list item, a menu entry) · at most ~27 characters
-  /// shown through RegionState()
-  label "Draft not published" => "Utkast ej publicerat";
-
-  // ── SaveBar ──
-  /// SaveBar · a button's label · at most ~10 characters
+  // ── SaveActions ──
+  /// SaveActions · a button's label · at most ~10 characters
   /// shown through Button.label
-  /// beside: "Unsaved changes", "Discard"
-  /// also in PagesInspector
-  /// also in PagesMenuEditor
+  /// beside: "Edited", "Discard"
+  /// also in SettingNumber
+  /// also in SettingText
+  /// also in SaveBar
   button "Save" => "Spara";
 
   // ── SaveBlock ──
   /// SaveBlock · text on the page
-  /// also in PagesUploadPicture
+  /// also in Osysharp.PageBuilder.PagesEditing.UploadPicture
   text "Only a draft can be changed — open the region to edit it." => "Bara ett utkast kan ändras – öppna ytan för att redigera den.";
 
   // ── SiteLook ──
@@ -527,44 +568,4 @@ translations sv {
   /// SiteLook · text on the page
   /// beside: "Back to the live site"
   text "Only you see this. Orders and payments are off while you preview." => "Bara du ser detta. Beställningar och betalningar är avstängda medan du förhandsvisar.";
-
-  // ── VersionSentence ──
-  /// VersionSentence · a subtitle
-  /// shown through VersionSentence()
-  subtitle "Customers see this version whenever no scheduled version is live." => "Kunderna ser den här versionen när ingen schemalagd version är live.";
-  /// VersionSentence · a subtitle
-  /// placeholders: {from} = from (string), {until} = until (string)
-  /// shown through VersionSentence()
-  subtitle "Live from {from} until {until}." => "Live från {from} till {until}.";
-  /// VersionSentence · a subtitle
-  /// placeholders: {from} = from (string)
-  /// shown through VersionSentence()
-  subtitle "Live from {from}." => "Live från {from}.";
-  /// VersionSentence · a subtitle
-  /// shown through VersionSentence()
-  subtitle "Not live — only staff previewing it see it." => "Inte live – bara personal som förhandsvisar den ser den.";
-
-  // ── VersionState ──
-  /// VersionState · a button's label · at most ~10 characters
-  /// shown through VersionState()
-  button "Live" => "Live";
-  /// VersionState · a button's label · at most ~14 characters
-  /// shown through VersionState()
-  button "Live now" => "Live nu";
-  /// VersionState · a button's label · at most ~14 characters
-  /// shown through VersionState()
-  button "Not live" => "Inte live";
-  /// VersionState · a button's label · at most ~15 characters
-  /// shown through VersionState()
-  button "Scheduled" => "Schemalagd";
-
-  // ── WhereItIs ──
-  /// WhereItIs · text on the page
-  /// placeholders: {page} = page (string)
-  /// shown through WhereItIs()
-  text "On {page}" => "På {page}";
-  /// WhereItIs · text on the page
-  /// placeholders: {page} = page (string)
-  /// shown through WhereItIs()
-  text "One page per address — {page}" => "En sida per adress – {page}";
 }

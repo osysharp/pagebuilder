@@ -43,7 +43,7 @@ public component SiteLook() {
       Row(justify: Justify.Between, align: Align.Center, gap: 3, wrap: Wrapping.Wrap, px: 4, py: 2,
           bg: Colors.Warning.Subtle, color: Colors.Warning[900], borderBW: 1, border: Colors.Warning, role: UiRole.Status,
           label: "Site preview") {
-        Text(PreviewSentence(look), fontSize: FontSize.Label, fontWeight: FontWeight.Semibold);
+        Text(PagesDeskWords.PreviewSentence(look), fontSize: FontSize.Label, fontWeight: FontWeight.Semibold);
         Row(gap: 3, align: Align.Center, wrap: Wrapping.Wrap, minW: "0") {
           Text("Only you see this. Orders and payments are off while you preview.", fontSize: FontSize.Label);
           Button("Back to the live site", onPress: Stop, size: Size.Sm);
@@ -53,12 +53,3 @@ public component SiteLook() {
   }
 }
 
-/// "Previewing Christmas as of 24 Dec 2026, with drafts".
-string PreviewSentence(SiteLookView look) {
-  var version = look.Version;
-  if (look.At == null) {
-    return look.WithDrafts ? $"Previewing {version} as it is now, with drafts" : $"Previewing {version} as it is now";
-  }
-  var day = look.At.Value.ToString("d MMM yyyy");
-  return look.WithDrafts ? $"Previewing {version} as of {day}, with drafts" : $"Previewing {version} as of {day}";
-}

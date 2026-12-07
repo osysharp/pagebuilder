@@ -1,0 +1,39 @@
+namespace Osysharp.PageBuilder;
+
+/// A mail's region, previewed as the MAIL: the HTML the mail renderer writes, in a frame of its own, at a phone's width or
+/// in a wide reading pane — and its plain-text twin, the words a client that shows no HTML reads. Rendered for something
+/// real (the region's `sample:` — the latest order) with this browser's drafts.
+[Composable]
+internal component PagesMailPreview(string html, string text, string subject, bool missing) {
+  string showing = "phone";
+  render {
+    Stack(gap: 2, label: "Preview of the mail") {
+      Row(gap: 1, role: UiRole.Group, label: "Show the mail") {
+        Button("Phone", onPress: () => { showing = "phone"; }, size: Size.Sm, tone: showing == "phone" ? Tone.Primary : Tone.Ghost);
+        Button("Wide", onPress: () => { showing = "wide"; }, size: Size.Sm, tone: showing == "wide" ? Tone.Primary : Tone.Ghost);
+        Button("Plain text", onPress: () => { showing = "text"; }, size: Size.Sm, tone: showing == "text" ? Tone.Primary : Tone.Ghost);
+      }
+      if (missing) {
+        EmptyState("Nothing to show it with yet", body: "The mail is previewed for something real — once there is one (an order), it shows here.");
+      } else if (html != "") {
+        Text(subject, fontSize: FontSize.Label, color: Colors.TextMuted);
+        if (showing == "phone") {
+          Box(w: "390px", maxW: "100%", h: "760px", overflow: Overflow.Hidden, borderW: 1, border: Colors.Border, rounded: Radius.Lg) {
+            Frame(html, title: "The mail, on a phone", w: "390px", h: "760px", borderW: 0);
+          }
+        } else if (showing == "wide") {
+          // A reading pane 720 pixels wide, drawn at three quarters so it fits beside the blocks.
+          Box(w: "540px", maxW: "100%", h: "675px", overflow: Overflow.Hidden, borderW: 1, border: Colors.Border, rounded: Radius.Md) {
+            Frame(html, title: "The mail, in a wide reading pane", w: "720px", h: "900px", scale: 0.75, transformOrigin: "top left",
+                  borderW: 0);
+          }
+        } else {
+          Box(maxW: "34rem", p: 4, bg: Colors.Surface, color: Colors.OnSurface, borderW: 1, border: Colors.Border, rounded: Radius.Md,
+              label: "The mail's plain text") {
+            Text(text, fontFamily: Font.Mono, fontSize: FontSize.Label, whiteSpace: WhiteSpace.PreWrap);
+          }
+        }
+      }
+    }
+  }
+}

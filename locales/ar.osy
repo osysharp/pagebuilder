@@ -4,11 +4,101 @@
 // Source language: en.
 
 translations ar {
-  // ── InTheMail ──
-  /// InTheMail · text on the page
+  // ── ConfirmStep ──
+  /// ConfirmStep · a button's label · at most ~12 characters
+  /// shown through Button.label
+  /// also in SettingNumber
+  /// also in SettingText
+  /// also in PagesDesk
+  button "Cancel" => "إلغاء";
+
+  // ── Drawer ──
+  /// Drawer · a button's label · at most ~11 characters
+  /// shown through Drawer.closeLabel
+  /// also in StorefrontBagPanel
+  /// also in StorefrontMenuDrawer
+  /// also in PagesMenuEditor
+  button "Close" => "إغلاق";
+
+  // ── Osysharp.PageBuilder.PagesDeskWords.InTheMail ──
+  /// Osysharp.PageBuilder.PagesDeskWords.InTheMail · text on the page
   /// placeholders: {spoken} = spoken (string)
   /// shown through InTheMail()
   text "In the mail {spoken}" => "في الرسالة {spoken}";
+
+  // ── Osysharp.PageBuilder.PagesDeskWords.PreviewSentence ──
+  /// Osysharp.PageBuilder.PagesDeskWords.PreviewSentence · text on the page
+  /// placeholders: {version} = version (string)
+  /// shown through PreviewSentence()
+  text "Previewing {version} as it is now" => "معاينة {version} كما هو الآن";
+  /// Osysharp.PageBuilder.PagesDeskWords.PreviewSentence · text on the page
+  /// placeholders: {version} = version (string)
+  /// shown through PreviewSentence()
+  text "Previewing {version} as it is now, with drafts" => "معاينة {version} كما هو الآن، مع المسودات";
+  /// Osysharp.PageBuilder.PagesDeskWords.PreviewSentence · text on the page
+  /// placeholders: {version} = version (string), {day} = day (string)
+  /// shown through PreviewSentence()
+  text "Previewing {version} as of {day}" => "معاينة {version} كما سيكون في {day}";
+  /// Osysharp.PageBuilder.PagesDeskWords.PreviewSentence · text on the page
+  /// placeholders: {version} = version (string), {day} = day (string)
+  /// shown through PreviewSentence()
+  text "Previewing {version} as of {day}, with drafts" => "معاينة {version} كما سيكون في {day}، مع المسودات";
+
+  // ── Osysharp.PageBuilder.PagesDeskWords.RegionState ──
+  /// Osysharp.PageBuilder.PagesDeskWords.RegionState · a label (a field, a list item, a menu entry) · at most ~14 characters
+  /// shown through RegionState()
+  label "Arranged" => "مُرتَّبة";
+  /// Osysharp.PageBuilder.PagesDeskWords.RegionState · a label (a field, a list item, a menu entry) · at most ~26 characters
+  /// shown through RegionState()
+  label "As the code has it" => "كما في الشيفرة";
+  /// Osysharp.PageBuilder.PagesDeskWords.RegionState · a label (a field, a list item, a menu entry) · at most ~27 characters
+  /// shown through RegionState()
+  label "Draft not published" => "مسودة غير منشورة";
+
+  // ── Osysharp.PageBuilder.PagesDeskWords.VersionSentence ──
+  /// Osysharp.PageBuilder.PagesDeskWords.VersionSentence · a subtitle
+  /// shown through VersionSentence()
+  subtitle "Customers see this version whenever no scheduled version is live." => "يرى العملاء هذا الإصدار كلما لم يكن هناك إصدار مجدول منشور.";
+  /// Osysharp.PageBuilder.PagesDeskWords.VersionSentence · a subtitle
+  /// placeholders: {from} = from (string), {until} = until (string)
+  /// shown through VersionSentence()
+  subtitle "Live from {from} until {until}." => "منشور من {from} حتى {until}.";
+  /// Osysharp.PageBuilder.PagesDeskWords.VersionSentence · a subtitle
+  /// placeholders: {from} = from (string)
+  /// shown through VersionSentence()
+  subtitle "Live from {from}." => "منشور من {from}.";
+  /// Osysharp.PageBuilder.PagesDeskWords.VersionSentence · a subtitle
+  /// shown through VersionSentence()
+  subtitle "Not live — only staff previewing it see it." => "غير منشور، ولا يراه إلا أعضاء الفريق الذين يعاينونه.";
+
+  // ── Osysharp.PageBuilder.PagesDeskWords.VersionState ──
+  /// Osysharp.PageBuilder.PagesDeskWords.VersionState · a button's label · at most ~10 characters
+  /// shown through VersionState()
+  button "Live" => "منشور";
+  /// Osysharp.PageBuilder.PagesDeskWords.VersionState · a button's label · at most ~14 characters
+  /// shown through VersionState()
+  button "Live now" => "منشور الآن";
+  /// Osysharp.PageBuilder.PagesDeskWords.VersionState · a button's label · at most ~14 characters
+  /// shown through VersionState()
+  button "Not live" => "غير منشور";
+  /// Osysharp.PageBuilder.PagesDeskWords.VersionState · a button's label · at most ~15 characters
+  /// shown through VersionState()
+  button "Scheduled" => "مجدول";
+
+  // ── Osysharp.PageBuilder.PagesDeskWords.WhereItIs ──
+  /// Osysharp.PageBuilder.PagesDeskWords.WhereItIs · text on the page
+  /// placeholders: {page} = page (string)
+  /// shown through WhereItIs()
+  text "On {page}" => "في {page}";
+  /// Osysharp.PageBuilder.PagesDeskWords.WhereItIs · text on the page
+  /// placeholders: {page} = page (string)
+  /// shown through WhereItIs()
+  text "One page per address — {page}" => "صفحة لكل عنوان: {page}";
+
+  // ── Osysharp.PageBuilder.PagesEditing.UploadPicture ──
+  /// Osysharp.PageBuilder.PagesEditing.UploadPicture · text on the page
+  /// shown through UploadPicture()
+  text "A picture is a JPEG, a PNG or a WebP." => "يجب أن تكون الصورة بصيغة JPEG أو PNG أو WebP.";
 
   // ── PagesDesk ──
   /// PagesDesk · a control's name for screen readers
@@ -37,18 +127,11 @@ translations ar {
   /// PagesDesk · a button's label · at most ~13 characters
   /// shown through Button.label
   button "Arrange" => "ترتيب";
-  /// PagesDesk · a button's label · at most ~12 characters
-  /// shown through Button.label
-  /// beside: "16rem", "Make the copy"
-  /// also in PagesRegionEditor
-  /// also in PagesInspector
-  /// also in PagesMenuEditor
-  button "Cancel" => "إلغاء";
   /// PagesDesk · a button's label · at most ~10 characters
   /// shown through Button.label
   button "Edit" => "تعديل";
   /// PagesDesk · a button's label · at most ~21 characters
-  /// placeholders: {LookName} = LookName(…) (string)
+  /// placeholders: {LookName} = PagesDeskWords.LookName(…) (string)
   /// shown through Button.label
   button "Keep {LookName}" => "إبقاء {LookName}";
   /// PagesDesk · a button's label · at most ~23 characters
@@ -83,7 +166,7 @@ translations ar {
   /// beside: "As of", "With drafts", "Open the site"
   button "Stop previewing" => "إيقاف المعاينة";
   /// PagesDesk · a button's label · at most ~28 characters
-  /// placeholders: {LookName} = LookName(…) (string)
+  /// placeholders: {LookName} = PagesDeskWords.LookName(…) (string)
   /// shown through Button.label
   button "Switch to {LookName}" => "التبديل إلى {LookName}";
   /// PagesDesk · a button's label · at most ~15 characters
@@ -165,7 +248,7 @@ translations ar {
   /// PagesDesk · text on the page
   text "this" => "هذه الكتلة";
   /// PagesDesk · text on the page
-  /// placeholders: {LookName} = LookName(…) (string), {value} = … (string)
+  /// placeholders: {LookName} = PagesDeskWords.LookName(…) (string), {value} = … (string)
   text "{LookName} has no design for {value}. They stay in the arrangement and are not shown while the version wears it:" => "لا يتضمن {LookName} تصميمًا يناسب {value}، فتبقى في الترتيب ولا تظهر ما دام الإصدار يستخدم هذا المظهر:";
   /// PagesDesk · a title
   /// shown through EmptyState.title
@@ -262,10 +345,20 @@ translations ar {
   accessibleName "Show the mail" => "عرض الرسالة";
   /// PagesMailPreview · a control's name for screen readers
   accessibleName "The mail's plain text" => "النص العادي للرسالة";
+  /// PagesMailPreview · a button's label · at most ~11 characters
+  /// shown through Button.label
+  /// beside: "Wide", "Plain text"
+  /// also in PagesPreview
+  button "Phone" => "هاتف";
   /// PagesMailPreview · a button's label · at most ~16 characters
   /// shown through Button.label
   /// beside: "Phone", "Wide"
   button "Plain text" => "نص عادي";
+  /// PagesMailPreview · a button's label · at most ~10 characters
+  /// shown through Button.label
+  /// beside: "Phone", "Plain text"
+  /// also in PagesPreview
+  button "Wide" => "عريض";
   /// PagesMailPreview · text on the page
   /// shown through EmptyState.body
   text "The mail is previewed for something real — once there is one (an order), it shows here." => "تُعاين الرسالة على بيانات حقيقية. بمجرد وجود واحدة (طلب)، تظهر هنا.";
@@ -277,13 +370,16 @@ translations ar {
   /// PagesMenuEditor · a control's name for screen readers
   accessibleName "A new entry" => "عنصر جديد";
   /// PagesMenuEditor · a control's name for screen readers
+  /// also in PagesRegionEditor
+  accessibleName "Before it can go live" => "قبل أن يُنشر";
+  /// PagesMenuEditor · a control's name for screen readers
   accessibleName "Change the entry" => "تعديل العنصر";
   /// PagesMenuEditor · a control's name for screen readers
   /// placeholders: {title} = title (string)
   accessibleName "Editing {title}" => "تعديل {title}";
   /// PagesMenuEditor · a control's name for screen readers
-  /// placeholders: {value} = … (int), {MenuValue} = MenuValue(…) (string) — {value} is a count: give one text per plural form
-  accessibleName "Entry {value}: {MenuValue}" => { zero: "العنصر {value}: {MenuValue}", one: "العنصر {value}: {MenuValue}", two: "العنصر {value}: {MenuValue}", few: "العنصر {value}: {MenuValue}", many: "العنصر {value}: {MenuValue}", other: "العنصر {value}: {MenuValue}" };
+  /// placeholders: {value} = … (int), {TextOrEmpty} = PagesEditing.TextOrEmpty(…) (string) — {value} is a count: give one text per plural form
+  accessibleName "Entry {value}: {TextOrEmpty}" => { zero: "العنصر {value}: {TextOrEmpty}", one: "العنصر {value}: {TextOrEmpty}", two: "العنصر {value}: {TextOrEmpty}", few: "العنصر {value}: {TextOrEmpty}", many: "العنصر {value}: {TextOrEmpty}", other: "العنصر {value}: {TextOrEmpty}" };
   /// PagesMenuEditor · a control's name for screen readers
   /// beside: "Publish"
   accessibleName "The menu's entries" => "عناصر القائمة";
@@ -294,6 +390,15 @@ translations ar {
   /// shown through Button.label
   /// beside: "Cancel"
   button "Add it" => "إضافة";
+  /// PagesMenuEditor · a button's label · at most ~31 characters
+  /// shown through Button.label
+  /// beside: "Publish", "Throw the draft away"
+  /// also in PagesRegionEditor
+  button "Back to the code's own" => "العودة إلى ما في الشيفرة";
+  /// PagesMenuEditor · a button's label · at most ~10 characters
+  /// shown through Button.label
+  /// also in PagesRegionEditor
+  button "Down" => "لأسفل";
   /// PagesMenuEditor · a button's label · at most ~10 characters
   /// shown through Button.label
   /// beside: "Change", "Take out"
@@ -304,10 +409,29 @@ translations ar {
   /// PagesMenuEditor · a button's label · at most ~14 characters
   /// shown through Button.label
   button "Move out" => "إخراج";
+  /// PagesMenuEditor · a button's label · at most ~13 characters
+  /// shown through Button.label
+  /// beside: "Throw the draft away", "Back to the code's own"
+  /// also in PagesRegionEditor
+  button "Publish" => "نشر";
   /// PagesMenuEditor · a button's label · at most ~10 characters
   /// shown through Button.label
   /// beside: "Change", "Take out"
   button "Show" => "إظهار";
+  /// PagesMenuEditor · a button's label · at most ~14 characters
+  /// shown through Button.label
+  /// beside: "Change"
+  /// also in PagesRegionEditor
+  button "Take out" => "إزالة";
+  /// PagesMenuEditor · a button's label · at most ~28 characters
+  /// shown through Button.label
+  /// beside: "Publish", "Back to the code's own"
+  /// also in PagesRegionEditor
+  button "Throw the draft away" => "تجاهل المسودة";
+  /// PagesMenuEditor · a button's label · at most ~8 characters
+  /// shown through Button.label
+  /// also in PagesRegionEditor
+  button "Up" => "لأعلى";
   /// PagesMenuEditor · a hint under a field
   /// shown through Field.hint
   /// beside: "Words", "Shows from", "Save"
@@ -323,6 +447,14 @@ translations ar {
   /// PagesMenuEditor · a label (a field, a list item, a menu entry) · at most ~18 characters
   /// shown through Badge.label
   label "Another site" => "موقع آخر";
+  /// PagesMenuEditor · a label (a field, a list item, a menu entry) · at most ~21 characters
+  /// shown through Badge.label
+  /// also in PagesRegionEditor
+  label "Changed in code" => "تغيّر في الشيفرة";
+  /// PagesMenuEditor · a label (a field, a list item, a menu entry) · at most ~11 characters
+  /// shown through Badge.label
+  /// also in PagesRegionEditor
+  label "Dated" => "مؤقت";
   /// PagesMenuEditor · a label (a field, a list item, a menu entry) · at most ~13 characters
   /// shown through Field.label
   /// beside: "Words", "Shows from", "Save"
@@ -355,9 +487,15 @@ translations ar {
   /// beside: "Shows from"
   placeholder "For as long as the menu" => "ما دامت القائمة موجودة";
   /// PagesMenuEditor · text on the page
+  /// also in PagesRegionEditor
+  text "A draft: nobody sees it until you publish it." => "مسودة: لن يراها أحد حتى تنشرها.";
+  /// PagesMenuEditor · text on the page
   text "Opens the entries inside it" => "يفتح العناصر التي بداخله";
   /// PagesMenuEditor · text on the page
   text "The menu is empty — add an entry." => "القائمة فارغة. أضف عنصرًا.";
+  /// PagesMenuEditor · text on the page
+  /// also in PagesRegionEditor
+  text "Words in" => "النصوص بلغة";
 
   // ── PagesPictureUpload ──
   /// PagesPictureUpload · text on the page
@@ -366,16 +504,6 @@ translations ar {
   // ── PagesPreview ──
   /// PagesPreview · a control's name for screen readers
   accessibleName "Preview" => "المعاينة";
-  /// PagesPreview · a button's label · at most ~11 characters
-  /// shown through Button.label
-  /// beside: "Wide"
-  /// also in PagesMailPreview
-  button "Phone" => "هاتف";
-  /// PagesPreview · a button's label · at most ~10 characters
-  /// shown through Button.label
-  /// beside: "Phone"
-  /// also in PagesMailPreview
-  button "Wide" => "عريض";
   /// PagesPreview · a hint under a field
   /// shown through Field.hint
   hint "Type the address of one of these pages." => "اكتب عنوان إحدى هذه الصفحات.";
@@ -394,9 +522,6 @@ translations ar {
   /// placeholders: {title} = title (string)
   accessibleName "Arranging {title}" => "ترتيب {title}";
   /// PagesRegionEditor · a control's name for screen readers
-  /// also in PagesMenuEditor
-  accessibleName "Before it can go live" => "قبل أن يُنشر";
-  /// PagesRegionEditor · a control's name for screen readers
   /// placeholders: {value} = … (int), {b.Label} = b.Label (string) — {value} is a count: give one text per plural form
   accessibleName "Block {value}: {b.Label}" => { zero: "الكتلة {value}: {b.Label}", one: "الكتلة {value}: {b.Label}", two: "الكتلة {value}: {b.Label}", few: "الكتلة {value}: {b.Label}", many: "الكتلة {value}: {b.Label}", other: "الكتلة {value}: {b.Label}" };
   /// PagesRegionEditor · a control's name for screen readers
@@ -408,43 +533,6 @@ translations ar {
   /// PagesRegionEditor · a button's label · at most ~17 characters
   /// shown through Button.label
   button "Add a block" => "إضافة كتلة";
-  /// PagesRegionEditor · a button's label · at most ~31 characters
-  /// shown through Button.label
-  /// beside: "Publish", "Throw the draft away"
-  /// also in PagesMenuEditor
-  button "Back to the code's own" => "العودة إلى ما في الشيفرة";
-  /// PagesRegionEditor · a button's label · at most ~10 characters
-  /// shown through Button.label
-  /// beside: "Up"
-  /// also in PagesMenuEditor
-  button "Down" => "لأسفل";
-  /// PagesRegionEditor · a button's label · at most ~13 characters
-  /// shown through Button.label
-  /// beside: "Throw the draft away", "Back to the code's own"
-  /// also in PagesMenuEditor
-  button "Publish" => "نشر";
-  /// PagesRegionEditor · a button's label · at most ~14 characters
-  /// shown through Button.label
-  /// also in PagesMenuEditor
-  button "Take out" => "إزالة";
-  /// PagesRegionEditor · a button's label · at most ~28 characters
-  /// shown through Button.label
-  /// beside: "Publish", "Back to the code's own"
-  /// also in PagesMenuEditor
-  button "Throw the draft away" => "تجاهل المسودة";
-  /// PagesRegionEditor · a button's label · at most ~8 characters
-  /// shown through Button.label
-  /// beside: "Down"
-  /// also in PagesMenuEditor
-  button "Up" => "لأعلى";
-  /// PagesRegionEditor · a label (a field, a list item, a menu entry) · at most ~21 characters
-  /// shown through Badge.label
-  /// also in PagesMenuEditor
-  label "Changed in code" => "تغيّر في الشيفرة";
-  /// PagesRegionEditor · a label (a field, a list item, a menu entry) · at most ~11 characters
-  /// shown through Badge.label
-  /// also in PagesMenuEditor
-  label "Dated" => "مؤقت";
   /// PagesRegionEditor · a label (a field, a list item, a menu entry) · at most ~28 characters
   /// shown through Badge.label
   label "No longer in the app" => "لم يعد في التطبيق";
@@ -455,66 +543,27 @@ translations ar {
   /// shown through note
   note "Published — customers see it while this version is live." => "تم النشر، ويراه العملاء ما دام هذا الإصدار منشورًا.";
   /// PagesRegionEditor · text on the page
-  /// also in PagesMenuEditor
-  text "A draft: nobody sees it until you publish it." => "مسودة: لن يراها أحد حتى تنشرها.";
-  /// PagesRegionEditor · text on the page
   /// beside: "Cancel"
   text "Add a block" => "إضافة كتلة";
   /// PagesRegionEditor · text on the page
   /// shown through EmptyState.body
   text "Add one — this region shows nothing until you do." => "أضف كتلة، فهذه المنطقة لا تعرض شيئًا حتى تفعل.";
-  /// PagesRegionEditor · text on the page
-  /// also in PagesMenuEditor
-  text "Words in" => "النصوص بلغة";
   /// PagesRegionEditor · a title
   /// shown through EmptyState.title
   title "No blocks" => "لا توجد كتل";
 
-  // ── PagesUploadPicture ──
-  /// PagesUploadPicture · text on the page
-  /// shown through PagesUploadPicture()
-  text "A picture is a JPEG, a PNG or a WebP." => "يجب أن تكون الصورة بصيغة JPEG أو PNG أو WebP.";
-
-  // ── PreviewSentence ──
-  /// PreviewSentence · text on the page
-  /// placeholders: {version} = version (string)
-  /// shown through PreviewSentence()
-  text "Previewing {version} as it is now" => "معاينة {version} كما هو الآن";
-  /// PreviewSentence · text on the page
-  /// placeholders: {version} = version (string)
-  /// shown through PreviewSentence()
-  text "Previewing {version} as it is now, with drafts" => "معاينة {version} كما هو الآن، مع المسودات";
-  /// PreviewSentence · text on the page
-  /// placeholders: {version} = version (string), {day} = day (string)
-  /// shown through PreviewSentence()
-  text "Previewing {version} as of {day}" => "معاينة {version} كما سيكون في {day}";
-  /// PreviewSentence · text on the page
-  /// placeholders: {version} = version (string), {day} = day (string)
-  /// shown through PreviewSentence()
-  text "Previewing {version} as of {day}, with drafts" => "معاينة {version} كما سيكون في {day}، مع المسودات";
-
-  // ── RegionState ──
-  /// RegionState · a label (a field, a list item, a menu entry) · at most ~14 characters
-  /// shown through RegionState()
-  label "Arranged" => "مُرتَّبة";
-  /// RegionState · a label (a field, a list item, a menu entry) · at most ~26 characters
-  /// shown through RegionState()
-  label "As the code has it" => "كما في الشيفرة";
-  /// RegionState · a label (a field, a list item, a menu entry) · at most ~27 characters
-  /// shown through RegionState()
-  label "Draft not published" => "مسودة غير منشورة";
-
-  // ── SaveBar ──
-  /// SaveBar · a button's label · at most ~10 characters
+  // ── SaveActions ──
+  /// SaveActions · a button's label · at most ~10 characters
   /// shown through Button.label
-  /// beside: "Unsaved changes", "Discard"
-  /// also in PagesInspector
-  /// also in PagesMenuEditor
+  /// beside: "Edited", "Discard"
+  /// also in SettingNumber
+  /// also in SettingText
+  /// also in SaveBar
   button "Save" => "حفظ";
 
   // ── SaveBlock ──
   /// SaveBlock · text on the page
-  /// also in PagesUploadPicture
+  /// also in Osysharp.PageBuilder.PagesEditing.UploadPicture
   text "Only a draft can be changed — open the region to edit it." => "لا يمكن تعديل إلا المسودة. افتح المنطقة لتعديلها.";
 
   // ── SiteLook ──
@@ -527,52 +576,4 @@ translations ar {
   /// SiteLook · text on the page
   /// beside: "Back to the live site"
   text "Only you see this. Orders and payments are off while you preview." => "أنت وحدك ترى هذا. الطلبات والمدفوعات متوقفة أثناء المعاينة.";
-
-  // ── StorefrontBagPanel ──
-  /// StorefrontBagPanel · a button's label · at most ~11 characters
-  /// shown through IconButton.label
-  /// also in StorefrontMenuDrawer
-  /// also in PagesRegionEditor
-  /// also in PagesMenuEditor
-  button "Close" => "إغلاق";
-
-  // ── VersionSentence ──
-  /// VersionSentence · a subtitle
-  /// shown through VersionSentence()
-  subtitle "Customers see this version whenever no scheduled version is live." => "يرى العملاء هذا الإصدار كلما لم يكن هناك إصدار مجدول منشور.";
-  /// VersionSentence · a subtitle
-  /// placeholders: {from} = from (string), {until} = until (string)
-  /// shown through VersionSentence()
-  subtitle "Live from {from} until {until}." => "منشور من {from} حتى {until}.";
-  /// VersionSentence · a subtitle
-  /// placeholders: {from} = from (string)
-  /// shown through VersionSentence()
-  subtitle "Live from {from}." => "منشور من {from}.";
-  /// VersionSentence · a subtitle
-  /// shown through VersionSentence()
-  subtitle "Not live — only staff previewing it see it." => "غير منشور، ولا يراه إلا أعضاء الفريق الذين يعاينونه.";
-
-  // ── VersionState ──
-  /// VersionState · a button's label · at most ~10 characters
-  /// shown through VersionState()
-  button "Live" => "منشور";
-  /// VersionState · a button's label · at most ~14 characters
-  /// shown through VersionState()
-  button "Live now" => "منشور الآن";
-  /// VersionState · a button's label · at most ~14 characters
-  /// shown through VersionState()
-  button "Not live" => "غير منشور";
-  /// VersionState · a button's label · at most ~15 characters
-  /// shown through VersionState()
-  button "Scheduled" => "مجدول";
-
-  // ── WhereItIs ──
-  /// WhereItIs · text on the page
-  /// placeholders: {page} = page (string)
-  /// shown through WhereItIs()
-  text "On {page}" => "في {page}";
-  /// WhereItIs · text on the page
-  /// placeholders: {page} = page (string)
-  /// shown through WhereItIs()
-  text "One page per address — {page}" => "صفحة لكل عنوان: {page}";
 }

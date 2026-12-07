@@ -1,0 +1,259 @@
+# restructure.plan — Osysharp.PageBuilder
+# Written by `osy restructure --plan`. It changes no source: review it in a diff, then choose
+#   a home: add `pin <Name> -> <Type>` under "pins";
+#   a name: edit the third column of its line in the rename list;
+#   a class or an actor stays a type where it is: add `keep <Name>` under "pins";
+#   a narrower member: add `private <Name>` or `internal <Name>` under "pins" (the tool never narrows by itself).
+# Run `osy restructure --plan` again: it keeps your lines and checks each one.
+# `osy restructure --apply` moves exactly the rows below, and refuses a plan the code no longer gives.
+#
+# folder: the whole package
+# 30 declarations: 19 given a home (0 as instance members, 0 beside their type), 0 tied, 0 with no home, 11 stay.
+# names: 11 renamed, 0 need a name, 8 keep theirs.
+
+## dependents — 25 projects use the package: read for what they name, rewritten by --apply, checked and tested with it
+../../Apps/fashion-store/vall         app
+../../Apps/grounds-and-grapes         app
+../../Apps/rust-and-chrome            app
+../../Apps/thrift-store/second-round  app
+../look-atelier                       package
+../look-atelier/tests                 app
+../look-boutique                      package
+../look-boutique/tests                app
+../look-drop                          package
+../look-drop/tests                    app
+../look-fitting                       package
+../look-fitting/tests                 app
+../look-index                         package
+../look-index/tests                   app
+../look-kiosk                         package
+../look-kiosk/tests                   app
+../look-loud                          package
+../look-loud/tests                    app
+../look-rail                          package
+../look-rail/tests                    app
+../look-studio                        package
+../look-studio/tests                  app
+../look-swap                          package
+../look-swap/tests                    app
+../site-looks/tests                   app
+
+## docs — 5 pages read, 30 osy samples: rewritten by --apply through the same map; a part of a sample that does not parse is left as it is
+../../Docs/reference/ui/blocks.md
+../../Docs/reference/ui/building-a-look.md
+../../Docs/reference/ui/pages-kit.md
+../../Docs/reference/ui/site-frame.md
+README.md
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/blocks.md:31
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/blocks.md:38
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/building-a-look.md:48
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/pages-kit.md:28
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/site-frame.md:30
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/site-frame.md:37
+# left untouched, does not parse as Osy#: README.md:42
+
+## prose that may name a moved declaration — bare words, not rewritten: read each, and rewrite the ones that mean it
+# ../../Docs/reference/ui/pages-kit.md:136: Words
+# README.md:22: Words
+# locales/ar.osy:10: InTheMail
+# locales/ar.osy:168: LookName
+# locales/ar.osy:285: MenuValue
+# locales/ar.osy:473: PagesUploadPicture
+# locales/ar.osy:474: PagesUploadPicture
+# locales/ar.osy:475: PagesUploadPicture
+# locales/ar.osy:478: PreviewSentence
+# locales/ar.osy:479: PreviewSentence
+# locales/ar.osy:481: PreviewSentence
+# locales/ar.osy:483: PreviewSentence
+# locales/ar.osy:485: PreviewSentence
+# locales/ar.osy:487: PreviewSentence
+# locales/ar.osy:489: PreviewSentence
+# locales/ar.osy:491: PreviewSentence
+# locales/ar.osy:493: PreviewSentence
+# locales/ar.osy:496: RegionState
+# locales/ar.osy:497: RegionState
+# locales/ar.osy:498: RegionState
+# locales/ar.osy:500: RegionState
+# locales/ar.osy:501: RegionState
+# locales/ar.osy:503: RegionState
+# locales/ar.osy:504: RegionState
+# locales/ar.osy:517: PagesUploadPicture
+# locales/ar.osy:51: LookName
+# locales/ar.osy:539: VersionSentence
+# locales/ar.osy:540: VersionSentence
+# locales/ar.osy:541: VersionSentence
+# locales/ar.osy:543: VersionSentence
+# locales/ar.osy:545: VersionSentence
+# locales/ar.osy:547: VersionSentence
+# locales/ar.osy:549: VersionSentence
+# locales/ar.osy:551: VersionSentence
+# locales/ar.osy:552: VersionSentence
+# locales/ar.osy:555: VersionState
+# locales/ar.osy:556: VersionState
+# locales/ar.osy:557: VersionState
+# locales/ar.osy:559: VersionState
+# locales/ar.osy:560: VersionState
+# locales/ar.osy:562: VersionState
+# locales/ar.osy:563: VersionState
+# locales/ar.osy:565: VersionState
+# locales/ar.osy:566: VersionState
+# locales/ar.osy:569: WhereItIs
+# locales/ar.osy:570: WhereItIs
+# locales/ar.osy:572: WhereItIs
+# locales/ar.osy:574: WhereItIs
+# locales/ar.osy:576: WhereItIs
+# locales/ar.osy:7: InTheMail
+# locales/ar.osy:86: LookName
+# locales/ar.osy:8: InTheMail
+# locales/sv.osy:10: InTheMail
+# locales/sv.osy:168: LookName
+# locales/sv.osy:285: MenuValue
+# locales/sv.osy:473: PagesUploadPicture
+# locales/sv.osy:474: PagesUploadPicture
+# locales/sv.osy:475: PagesUploadPicture
+# locales/sv.osy:478: PreviewSentence
+# locales/sv.osy:479: PreviewSentence
+# locales/sv.osy:481: PreviewSentence
+# locales/sv.osy:483: PreviewSentence
+# locales/sv.osy:485: PreviewSentence
+# locales/sv.osy:487: PreviewSentence
+# locales/sv.osy:489: PreviewSentence
+# locales/sv.osy:491: PreviewSentence
+# locales/sv.osy:493: PreviewSentence
+# locales/sv.osy:496: RegionState
+# locales/sv.osy:497: RegionState
+# locales/sv.osy:498: RegionState
+# locales/sv.osy:500: RegionState
+# locales/sv.osy:501: RegionState
+# locales/sv.osy:503: RegionState
+# locales/sv.osy:504: RegionState
+# locales/sv.osy:517: PagesUploadPicture
+# locales/sv.osy:51: LookName
+# locales/sv.osy:531: VersionSentence
+# locales/sv.osy:532: VersionSentence
+# locales/sv.osy:533: VersionSentence
+# locales/sv.osy:535: VersionSentence
+# locales/sv.osy:537: VersionSentence
+# locales/sv.osy:539: VersionSentence
+# locales/sv.osy:541: VersionSentence
+# locales/sv.osy:543: VersionSentence
+# locales/sv.osy:544: VersionSentence
+# locales/sv.osy:547: VersionState
+# locales/sv.osy:548: VersionState
+# locales/sv.osy:549: VersionState
+# locales/sv.osy:551: VersionState
+# locales/sv.osy:552: VersionState
+# locales/sv.osy:554: VersionState
+# locales/sv.osy:555: VersionState
+# locales/sv.osy:557: VersionState
+# locales/sv.osy:558: VersionState
+# locales/sv.osy:561: WhereItIs
+# locales/sv.osy:562: WhereItIs
+# locales/sv.osy:564: WhereItIs
+# locales/sv.osy:566: WhereItIs
+# locales/sv.osy:568: WhereItIs
+# locales/sv.osy:7: InTheMail
+# locales/sv.osy:86: LookName
+# locales/sv.osy:8: InTheMail
+# model/Desk.osy:202: Words
+
+## homes — name, kind, home, as; why; how many references name it
+DropPagesWords          function  -> PagesWordsDraft     static              # pinned · 1 reference in 1 file
+InTheMail               function  -> PagesDeskWords      static              # pinned · 1 reference in 1 file
+LookName                function  -> PagesDeskWords      static              # pinned · 4 references in 1 file
+MenuValue               function  -> PagesEditing        static              # pinned · 10 references in 1 file
+OpenPagesWords          function  -> PagesWordsDraft     static              # pinned · 1 reference in 1 file
+PageOf                  function  -> PagesEditing        static              # pinned · 2 references in 1 file
+PageSlug                function  -> PagesEditing        static              # pinned · 1 reference in 1 file
+PagesUploadPicture      function  -> PagesEditing        static              # pinned · 1 reference in 1 file
+PreviewSentence         function  -> PagesDeskWords      static              # pinned · 1 reference in 1 file
+RefOf                   function  -> PagesEditing        static              # pinned · 1 reference in 1 file
+RegionState             function  -> PagesDeskWords      static              # pinned · 4 references in 1 file
+RegionsIn               function  -> PagesEditing        static              # pinned · 1 reference in 1 file
+Said                    function  -> PagesDeskWords      static              # pinned · 5 references in 2 files
+SavePagesWords          function  -> PagesWordsDraft     static              # pinned · 1 reference in 1 file
+ValueOf                 function  -> PagesEditing        static              # pinned · 2 references in 1 file
+VersionSentence         function  -> PagesDeskWords      static              # pinned · 1 reference in 1 file
+VersionState            function  -> PagesDeskWords      static              # pinned · 1 reference in 1 file
+WhereItIs               function  -> PagesDeskWords      static              # pinned · 1 reference in 1 file
+Words                   function  -> PagesDeskWords      static              # pinned · 9 references in 2 files
+
+## files — each goes to a file of its own, named after it, beside the one it leaves (the layout: a file is about one thing)
+PagesDesk               component -> model/PagesDesk.osy     # from model/Desk.osy
+PagesRegionEditor       component -> model/PagesRegionEditor.osy # from model/Desk.osy
+PagesPreview            component -> model/PagesPreview.osy  # from model/Desk.osy
+PagesMailPreview        component -> model/PagesMailPreview.osy # from model/Desk.osy
+PagesInspector          component -> model/PagesInspector.osy # from model/Desk.osy
+PagesPictureUpload      component -> model/PagesPictureUpload.osy # from model/Desk.osy
+PagesMenuEditor         component -> model/PagesMenuEditor.osy # from model/Menu.osy
+PagesWordsDraft         entity    -> model/PagesWordsDraft.osy # from model/Words.osy
+
+## stays
+PagesDesk               component # a type of its own
+PagesDeskWords          class     # a class with behaviour stays its own type
+PagesEditing            class     # a class with behaviour stays its own type
+PagesInspector          component # a type of its own
+PagesMailPreview        component # a type of its own
+PagesMenuEditor         component # a type of its own
+PagesPictureUpload      component # a type of its own
+PagesPreview            component # a type of its own
+PagesRegionEditor       component # a type of its own
+PagesWordsDraft         entity    # a type of its own
+SiteLook                component # a type of its own
+
+## ties — nothing is guessed: each stays where it is until you pin it
+
+## no home — nothing ties it to one of the folder's types; it stays
+
+## could be instance — its first parameter is its home, but it is published by name, a saga undo calls it, it has overloads, a caller passes null or it is [JudgedFor] a parameter, so it stays static
+
+## could be private — every reference is inside its home; the tool never narrows, a reviewer may (`private <Name>` under "pins")
+
+## internal components — public, and drawn only by the package's own components: --apply writes `internal component` (a public component is the package's surface; draw it from an app, or name it in the package's docs, to keep it public)
+PagesRegionEditor       # drawn only by PagesDesk
+PagesPreview            # drawn only by PagesMenuEditor, PagesRegionEditor
+PagesInspector          # drawn only by PagesRegionEditor
+PagesPictureUpload      # drawn only by PagesInspector
+
+## pins
+pin DropPagesWords -> PagesWordsDraft
+pin InTheMail -> PagesDeskWords
+pin LookName -> PagesDeskWords
+pin MenuValue -> PagesEditing
+pin OpenPagesWords -> PagesWordsDraft
+pin PageOf -> PagesEditing
+pin PageSlug -> PagesEditing
+pin PagesUploadPicture -> PagesEditing
+pin PreviewSentence -> PagesDeskWords
+pin RefOf -> PagesEditing
+pin RegionState -> PagesDeskWords
+pin RegionsIn -> PagesEditing
+pin Said -> PagesDeskWords
+pin SavePagesWords -> PagesWordsDraft
+pin ValueOf -> PagesEditing
+pin VersionSentence -> PagesDeskWords
+pin VersionState -> PagesDeskWords
+pin WhereItIs -> PagesDeskWords
+pin Words -> PagesDeskWords
+internal PageSlug
+
+## rename list — old name, the tool's proposal, the name it gets. Edit the third column to choose another.
+DropPagesWords          PagesWordsDraft.DropPagesWords   PagesWordsDraft.Drop             # yours
+InTheMail               PagesDeskWords.InTheMail         PagesDeskWords.InTheMail
+LookName                PagesDeskWords.LookName          PagesDeskWords.LookName
+MenuValue               PagesEditing.MenuValue           PagesEditing.TextOrEmpty         # yours
+OpenPagesWords          PagesWordsDraft.OpenPagesWords   PagesWordsDraft.Open             # yours
+PageOf                  PagesEditing.PageOf              PagesEditing.PageFor             # yours
+PageSlug                PagesEditing.PageSlug            PagesEditing.Slug                # yours
+PagesUploadPicture      PagesEditing.UploadPicture       PagesEditing.UploadPicture
+PreviewSentence         PagesDeskWords.PreviewSentence   PagesDeskWords.PreviewSentence
+RefOf                   PagesEditing.RefOf               PagesEditing.PickedRefOf         # yours
+RegionState             PagesDeskWords.RegionState       PagesDeskWords.RegionState
+RegionsIn               PagesEditing.RegionsIn           PagesEditing.RegionsOfLook       # yours
+Said                    PagesDeskWords.Said              PagesDeskWords.Said
+SavePagesWords          PagesWordsDraft.SavePagesWords   PagesWordsDraft.Save             # yours
+ValueOf                 PagesEditing.ValueOf             PagesEditing.TextOf              # yours
+VersionSentence         PagesDeskWords.VersionSentence   PagesDeskWords.VersionSentence
+VersionState            PagesDeskWords.VersionState      PagesDeskWords.VersionState
+WhereItIs               PagesDeskWords.WhereItIs         PagesDeskWords.WhereItIs
+Words                   PagesDeskWords.Words             PagesDeskWords.Titled            # yours

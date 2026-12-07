@@ -1,18 +1,18 @@
+namespace Osysharp.PageBuilder;
+
+using Osysharp.Blocks;
+
 // The MENU at the page desk — a list of links, edited as a list: each entry's words and where it goes,
 // in order, hidden or shown, inside the entry above it or not, dated if it should come and go by itself. A menu is a
 // region under the hood (`SiteMenu(…)` in the layout), so it has everything a region has — versions of the site,
 // a draft nobody sees, publish, words in each language, the preview of the whole site — without being arranged as
 // blocks: nobody needs a picture of a link to decide where it goes.
 
-namespace Osysharp.PageBuilder;
-
-using Osysharp.Blocks;
-
 /// The menu of one version of the site, being edited: its entries in order beside the live page, and the draft
 /// published when it is right. Opening it makes a draft (from what is live, or from the code's own list) and starts a
 /// preview with drafts for this browser, so the page beside it shows the draft as it changes.
 [Composable]
-public component PagesMenuEditor(Guid versionId, string region, Action onClose) {
+internal component PagesMenuEditor(Guid versionId, string region, Action onClose) {
   Guid? draftId = null;
   DraftView? draft = null;
   string language = "";
@@ -43,8 +43,8 @@ public component PagesMenuEditor(Guid versionId, string region, Action onClose) 
   action Edit(DraftBlockView b) {
     adding = false;
     editing = editing == b.Id ? null : b.Id;
-    words = MenuValue(b, "label");
-    to = MenuValue(b, "to");
+    words = PagesEditing.TextOrEmpty(b, "label");
+    to = PagesEditing.TextOrEmpty(b, "to");
     from = b.ShowFrom == null ? null : DateOnly.FromDateTime(b.ShowFrom.Value);
     until = b.ShowUntil == null ? null : DateOnly.FromDateTime(b.ShowUntil.Value);
     Tell("", false);
@@ -58,7 +58,7 @@ public component PagesMenuEditor(Guid versionId, string region, Action onClose) 
     Reload();
   }
   action Flip(DraftBlockView b, string field) {
-    var refusal = SaveBlockValue(b.Id, language, new BlockValue { Name = field, Text = (MenuValue(b, field) != "true").ToString().ToLower() });
+    var refusal = SaveBlockValue(b.Id, language, new BlockValue { Name = field, Text = (PagesEditing.TextOrEmpty(b, field) != "true").ToString().ToLower() });
     if (refusal != "") { Tell(refusal, true); return; }
     Reload();
   }
@@ -96,7 +96,7 @@ public component PagesMenuEditor(Guid versionId, string region, Action onClose) 
   action BackToCode() { ResetRegion(versionId, region, ""); onClose(); }
 
   render {
-    var title = Words(region);
+    var title = PagesDeskWords.Titled(region);
     Stack(gap: 4, label: $"Editing {title}") {
       Row(justify: Justify.Between, align: Align.Center, gap: 3, wrap: Wrapping.Wrap) {
         Stack(gap: 1) {
@@ -120,19 +120,19 @@ public component PagesMenuEditor(Guid versionId, string region, Action onClose) 
             Stack(gap: 0, role: (draft.Blocks.Count == 0) ? UiRole.Group : UiRole.List, label: "The menu's entries", borderW: 1, border: Colors.Border, rounded: Radius.Md, bg: Colors.Surface) {
               if (draft.Blocks.Count == 0) { Box(p: 4) { Text("The menu is empty — add an entry.", color: Colors.TextMuted); } }
               foreach (var b in draft.Blocks) {
-                var inside = MenuValue(b, "inside") == "true";
-                var hidden = MenuValue(b, "hidden") == "true";
-                Stack(gap: 0, role: UiRole.ListItem, label: $"Entry {b.Position + 1}: {MenuValue(b, "label")}", borderBW: 1, border: Colors.Border) {
+                var inside = PagesEditing.TextOrEmpty(b, "inside") == "true";
+                var hidden = PagesEditing.TextOrEmpty(b, "hidden") == "true";
+                Stack(gap: 0, role: UiRole.ListItem, label: $"Entry {b.Position + 1}: {PagesEditing.TextOrEmpty(b, "label")}", borderBW: 1, border: Colors.Border) {
                   Row(justify: Justify.Between, align: Align.Center, gap: 2, px: 3, py: 2, pl: inside ? 8 : 3, wrap: Wrapping.Wrap) {
                     Stack(gap: 0, minW: "0") {
-                      Text(Said(MenuValue(b, "label")), fontWeight: FontWeight.Semibold, color: hidden ? Colors.TextMuted : Colors.OnSurface,
+                      Text(PagesDeskWords.Said(PagesEditing.TextOrEmpty(b, "label")), fontWeight: FontWeight.Semibold, color: hidden ? Colors.TextMuted : Colors.OnSurface,
                            textDecoration: hidden ? TextDecoration.LineThrough : TextDecoration.None);
-                      Text(MenuValue(b, "to") == "" ? "Opens the entries inside it" : Said(MenuValue(b, "to")), fontFamily: Font.Mono,
+                      Text(PagesEditing.TextOrEmpty(b, "to") == "" ? "Opens the entries inside it" : PagesDeskWords.Said(PagesEditing.TextOrEmpty(b, "to")), fontFamily: Font.Mono,
                            fontSize: FontSize.Label, color: Colors.TextMuted);
                     }
                     Row(gap: 1, align: Align.Center, wrap: Wrapping.Wrap) {
                       if (hidden) { Badge("Hidden", tone: Tone.Warning); }
-                      if (IsWebAddress(MenuValue(b, "to"))) { Badge("Another site", tone: Tone.Default); }
+                      if (IsWebAddress(PagesEditing.TextOrEmpty(b, "to"))) { Badge("Another site", tone: Tone.Default); }
                       if (b.ShowFrom != null || b.ShowUntil != null) { Badge("Dated", tone: Tone.Default); }
                       if (b.Changed) { Badge("Changed in code", tone: Tone.Warning); }
                       Button("Change", onPress: () => Edit(b), size: Size.Sm, tone: Tone.Ghost);
@@ -190,9 +190,4 @@ public component PagesMenuEditor(Guid versionId, string region, Action onClose) 
       }
     }
   }
-}
-
-/// An entry's value of `name` — "" when it has none.
-string MenuValue(DraftBlockView b, string name) {
-  return b.Values.FirstOrDefault(v => v.Name == name)?.Text ?? "";
 }

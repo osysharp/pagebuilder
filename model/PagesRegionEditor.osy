@@ -1,0 +1,199 @@
+namespace Osysharp.PageBuilder;
+
+using Osysharp.Blocks;
+
+/// One region, arranged: its blocks — each can be moved, taken out and filled in — beside the live page, and the draft
+/// published when it is right. Opening it makes a draft (from what is live, or from the code's default) and starts a
+/// preview with drafts for this browser, so the page beside it shows the draft as it changes.
+[Composable]
+internal component PagesRegionEditor(Guid versionId, string region, string regionKey, string page, List<BlockSpec> types,
+    List<string> allow, SiteSpec site, Action onClose, bool mail = false, string look = "") {
+  Guid? draftId = null;
+  DraftView? draft = null;
+  Guid? selected = null;
+  string language = "";
+  string note = "";
+  bool noteIsProblem = false;
+  bool adding = false;
+  // A mail's region: the mail as the mail renderer writes it, rendered again after every change — for this browser,
+  // which previews the drafts, so it shows the draft; and the "Add a block" list's pictures of each block.
+  string mailHtml = "";
+  string mailText = "";
+  string mailSubject = "";
+  bool mailMissing = false;
+  List<BlockChoice> thumbnails = [];
+
+  on mount {
+    language = Session.Language;
+    draftId = EditRegion(versionId, region, regionKey);
+    StartSitePreview(versionId, null, true);
+    Reload();
+  }
+
+  action Reload() {
+    if (draftId == null) { return; }
+    draft = DraftOf(draftId.Value, language);
+    if (mail) {
+      var rendered = MailSampleOf(region, language);
+      mailMissing = rendered == null;
+      mailHtml = rendered == null ? "" : rendered.Html;
+      mailText = rendered == null ? "" : rendered.Text;
+      mailSubject = rendered == null ? "" : rendered.Subject;
+    }
+  }
+  action InLanguage(string l) { language = l; Reload(); }
+  action Select(DraftBlockView b) { selected = selected == b.Id ? null : b.Id; adding = false; }
+  action StartAdding() {
+    adding = true;
+    selected = null;
+    if (mail && thumbnails.Count == 0) {
+      foreach (var t in types.Where(t => allow.Contains(t.Name))) {
+        var drawn = MailBlockSampleOf(t.Name);
+        thumbnails.Add(new BlockChoice { Value = t.Name, Label = drawn == null ? "" : drawn.Html });
+      }
+    }
+  }
+  action StopAdding() { adding = false; }
+  action Add(BlockSpec spec) {
+    selected = AddBlock(draftId!.Value, spec.Name, draft!.Blocks.Count);
+    adding = false;
+    note = "";
+    Reload();
+  }
+  action Move(DraftBlockView b, int by) { MoveBlock(b.Id, by); Reload(); }
+  action Remove(DraftBlockView b) {
+    RemoveBlock(b.Id);
+    if (selected == b.Id) { selected = null; }
+    Reload();
+  }
+  action Publish() {
+    var refusal = PublishRegion(draftId!.Value);
+    if (refusal != "") { note = refusal; noteIsProblem = true; Reload(); return; }
+    note = "Published — customers see it while this version is live.";
+    noteIsProblem = false;
+    draftId = EditRegion(versionId, region, regionKey);
+    Reload();
+  }
+  action Discard() {
+    DiscardDraft(draftId!.Value);
+    onClose();
+  }
+  action BackToCode() {
+    ResetRegion(versionId, region, regionKey);
+    onClose();
+  }
+
+  render {
+    var title = PagesDeskWords.Titled(region);
+    Stack(gap: 4, label: $"Arranging {title}") {
+      Row(justify: Justify.Between, align: Align.Center, gap: 3, wrap: Wrapping.Wrap) {
+        Stack(gap: 1) {
+          Text(draft == null ? title : $"{title} — {draft.Version}", fontSize: FontSize.Heading, fontWeight: FontWeight.Semibold);
+          Text("A draft: nobody sees it until you publish it.", color: Colors.TextMuted, fontSize: FontSize.Label);
+        }
+        Row(gap: 2, align: Align.Center, wrap: Wrapping.Wrap) {
+          if (App.Languages.Count > 1) {
+            Text("Words in", color: Colors.TextMuted, fontSize: FontSize.Label);
+            foreach (var l in App.Languages) {
+              Button(l.ToUpper(), onPress: () => InLanguage(l), size: Size.Sm, tone: l == language ? Tone.Primary : Tone.Ghost);
+            }
+          }
+          Button("Close", onPress: onClose, size: Size.Sm, tone: Tone.Ghost);
+        }
+      }
+      if (note != "") { Alert(note, tone: noteIsProblem ? Tone.Danger : Tone.Success); }
+      if (draft != null) {
+        Box(display: Display.Grid, cols: "repeat(auto-fit, minmax(min(22rem, 100%), 1fr))", gap: 6, align: Align.Start) {
+          // The blocks, in order, and the one being filled in.
+          Stack(gap: 3, label: "Blocks") {
+            if (draft.Blocks.Count == 0) { EmptyState("No blocks", body: "Add one — this region shows nothing until you do."); }
+            foreach (var b in draft.Blocks) {
+              Stack(gap: 0, borderW: 1, border: b.Id == selected ? Colors.Primary : Colors.Border, rounded: Radius.Md, bg: Colors.Surface,
+                    label: $"Block {b.Position + 1}: {b.Label}") {
+                Row(justify: Justify.Between, align: Align.Center, gap: 2, px: 3, py: 2) {
+                  Pressable(onClick: () => Select(b), label: $"Fill in {b.Label}") {
+                    Stack(gap: 0) {
+                      Text(b.Label, fontWeight: FontWeight.Semibold);
+                      Text(PagesDeskWords.Said(b.Summary), fontSize: FontSize.Label, color: Colors.TextMuted);
+                    }
+                  }
+                  Row(gap: 1, align: Align.Center) {
+                    if (b.Changed) { Badge("Changed in code", tone: Tone.Warning); }
+                    if (b.Gone) { Badge("No longer in the app", tone: Tone.Danger); }
+                    if (b.ShowFrom != null || b.ShowUntil != null) { Badge("Dated", tone: Tone.Default); }
+                    if (b.Kept) { Badge("Stays", tone: Tone.Default); }
+                    Button("Up", onPress: () => Move(b, -1), size: Size.Sm, tone: Tone.Ghost);
+                    Button("Down", onPress: () => Move(b, 1), size: Size.Sm, tone: Tone.Ghost);
+                    if (!b.Kept) { Button("Take out", onPress: () => Remove(b), size: Size.Sm, tone: Tone.Ghost); }
+                  }
+                }
+                if (b.Id == selected) {
+                  foreach (var spec in types.Where(t => t.Name == b.Block)) {
+                    Box(borderTW: 1, border: Colors.Border, px: 3, py: 3) {
+                      PagesInspector(b, spec, site, language, Reload);
+                    }
+                  }
+                }
+              }
+            }
+            if (adding) {
+              Stack(gap: 2, label: "Add a block") {
+                Row(justify: Justify.Between, align: Align.Center) {
+                  Text("Add a block", fontWeight: FontWeight.Semibold);
+                  Button("Cancel", onPress: StopAdding, size: Size.Sm, tone: Tone.Ghost);
+                }
+                foreach (var t in types.Where(t => allow.Contains(t.Name) && (look == "" || t.EveryLook || t.Looks.Contains(look)))) {
+                  // Each block drawn small, as it looks in this site with its sample words — then its name and what it
+                  // is for.
+                  Box(position: Position.Relative, display: Display.Grid, cols: "7.5rem minmax(0, 1fr)", gap: 3, align: Align.Center,
+                      p: 2, bg: Colors.Surface, color: Colors.OnSurface, borderW: 1, border: Colors.Border, rounded: Radius.Md,
+                      label: t.Label) {
+                    // `inert`: a picture of the block — its own links and buttons are not a way off the desk.
+                    Box(w: "7.5rem", h: "5rem", overflow: Overflow.Hidden, position: Position.Relative, bg: Colors.Bg, borderW: 1,
+                        border: Colors.Border, rounded: Radius.Sm, inert: true) {
+                      if (mail) {
+                        // A mail block drawn as a mail — by the mail renderer, in a phone's narrow column, at two fifths.
+                        foreach (var drawn in thumbnails.Where(d => d.Value == t.Name && d.Label != "")) {
+                          Frame(drawn.Label, title: $"{t.Label}, drawn small", w: "300px", h: "200px", scale: 0.4,
+                                transformOrigin: "top left", borderW: 0, position: Position.Absolute, top: "0", left: "0");
+                        }
+                      } else {
+                        // Drawn at a wide screen's width and a sixth of its size — what the block looks like on the page.
+                        PageFrame(BlockSamplePathIn(t.Name, look), title: $"{t.Label}, drawn small", w: "720px", h: "480px", scale: 0.1667,
+                                  transformOrigin: "top left", borderW: 0, position: Position.Absolute, top: "0", left: "0");
+                      }
+                    }
+                    Stack(gap: 0) {
+                      Text(t.Label, fontWeight: FontWeight.Semibold);
+                      if (t.Hint != "") { Text(t.Hint, fontSize: FontSize.Label, color: Colors.TextMuted); }
+                    }
+                    // The whole card is the button — laid over it, last, so nothing inside the picture takes the press.
+                    Pressable(onClick: () => Add(t), label: $"Add {t.Label}", position: Position.Absolute, inset: "0", w: "100%",
+                              bg: Colors.Transparent, borderW: 0, rounded: Radius.Md, cursor: Cursor.Pointer);
+                  }
+                }
+              }
+            } else {
+              Row { Button("Add a block", onPress: StartAdding); }
+            }
+            if (draft.Problems.Count > 0) {
+              Stack(gap: 1, label: "Before it can go live") {
+                foreach (var p in draft.Problems) { Text(p, fontSize: FontSize.Label, color: Colors.Danger); }
+              }
+            }
+            Row(gap: 2, wrap: Wrapping.Wrap) {
+              Button("Publish", onPress: Publish, tone: Tone.Primary);
+              Button("Throw the draft away", onPress: Discard);
+              Button("Back to the code's own", onPress: BackToCode, tone: Tone.Ghost);
+            }
+          }
+          if (mail) {
+            PagesMailPreview(mailHtml, mailText, mailSubject, mailMissing);
+          } else {
+            PagesPreview(page);
+          }
+        }
+      }
+    }
+  }
+}

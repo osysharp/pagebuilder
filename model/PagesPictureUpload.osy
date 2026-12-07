@@ -1,0 +1,23 @@
+namespace Osysharp.PageBuilder;
+
+using Osysharp.Storage;
+
+/// "Upload a photograph…" for one Picture field of a placed block: uploaded privately as the person's own, then copied
+/// to the public store and made the block's picture.
+[Composable]
+internal component PagesPictureUpload(Guid placedId, string param, Action changed) {
+  string problem = "";
+  action Uploaded(UploadedFile f) {
+    problem = PagesEditing.UploadPicture(placedId, param, f.Path);
+    if (problem == "") { changed(); }
+  }
+  render {
+    Stack(gap: 1) {
+      Upload(accept: "image/jpeg,image/png,image/webp", privately: true, onUploaded: Uploaded) {
+        Text("Upload a photograph…", px: 3, py: 2, borderW: 1, border: Colors.Border, rounded: Radius.Md, color: Colors.Primary,
+             fontSize: FontSize.Label);
+      }
+      if (problem != "") { Text(problem, color: Colors.Danger, fontSize: FontSize.Label); }
+    }
+  }
+}

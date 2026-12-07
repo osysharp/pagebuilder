@@ -63,6 +63,8 @@ void a_draft_is_invisible_to_customers() {
 
 [Test(Cafe)]
 void the_christmas_version_previewed_as_of_a_december_date() {
+  // A November day, so Christmas is scheduled and weeks away whatever day the suite runs.
+  TestClock.Set(new DateTime(2026, 11, 10, 9, 0, 0));
   runas (Anna) {
     var christmas = DuplicateVersion(MainVersion().Id, "Christmas");
     SetThemeVariant(christmas, "christmas");
@@ -190,6 +192,26 @@ void the_words_of_a_markdown_field_are_written_in_the_markdown_editor() {
   // Formatted: the emphasis is its own element on the desk, as it will be on the page.
   Assert.Visible("cake", within: "The Words under it field");
   runas (Anna) { Assert.Equal(0, PagesWordsDraft.Count()); }
+}
+
+// The desk's picture upload (PLATFORM-1148): staff choose a photograph, it is uploaded privately as theirs, then
+// published to the public store and becomes the block's picture.
+[Test(Cafe)]
+void a_photograph_staff_upload_becomes_the_blocks_picture() {
+  Ui.Viewport(1440, 900);
+  Ui.SignInAs(Anna);
+  Ui.Visit("/staff/pages");
+  Ui.Click("Arrange", within: "Front");
+  Ui.Click("Fill in Headline");
+  Assert.Hidden("The uploaded picture");
+  Ui.Upload("Upload a photograph…", "terrace.png",
+    Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="));
+  Assert.Visible("The uploaded picture");
+  runas (Anna) {
+    var published = File.EnumerateFiles("public/pages");
+    Assert.Equal(1, published.Count);
+    Assert.True(PlacedValue.Any(v => v.Name == "photo" && v.Text == File.Url($"{published[0]}")));
+  }
 }
 
 [Test(Cafe)]

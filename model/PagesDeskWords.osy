@@ -1,0 +1,71 @@
+namespace Osysharp.PageBuilder;
+
+using Osysharp.Blocks;
+
+/// How the page desk says things: a region's or a look's name, a version's state, where a region is.
+public static class PagesDeskWords {
+  /// What staff call a look — "Atelier" for `atelier`.
+  internal static string LookName(SiteSpec site, string look) {
+    return site.Looks.FirstOrDefault(l => l.Value == look)?.Label ?? look;
+  }
+
+  /// "Live" · "Scheduled" · "Not live" — a version's state at a glance.
+  internal static string VersionState(SiteVersion v) {
+    if (v.IsMain) { return "Live"; }
+    if (v.LiveFrom != null) { return ShowsAt(v.LiveFrom, v.LiveUntil, DateTime.UtcNow) ? "Live now" : "Scheduled"; }
+    return "Not live";
+  }
+
+  /// What a version is, in a sentence.
+  internal static string VersionSentence(SiteVersion v) {
+    if (v.IsMain) { return "Customers see this version whenever no scheduled version is live."; }
+    if (v.LiveFrom == null) { return "Not live — only staff previewing it see it."; }
+    var from = v.LiveFrom.Value.ToString("d MMM yyyy");
+    if (v.LiveUntil == null) { return $"Live from {from}."; }
+    var until = v.LiveUntil.Value.ToString("d MMM yyyy");
+    return $"Live from {from} until {until}.";
+  }
+
+  /// "Draft not published" · "Arranged" · "As the code has it".
+  internal static string RegionState(List<RegionArrangement> mine, string key) {
+    if (mine.Any(a => a.Key == key && a.Stage == ArrangementStage.Draft)) { return "Draft not published"; }
+    if (mine.Any(a => a.Key == key && a.Stage == ArrangementStage.Live)) { return "Arranged"; }
+    return "As the code has it";
+  }
+
+  /// Which mail a mail's region is in: "In the mail Shop order confirmation". The mail's NAME is data handed in.
+  internal static string InTheMail(string mail) {
+    var named = Regex.Replace(mail, "([a-z])([A-Z])", "$1 $2");
+    var spoken = named.Length == 0 ? named : named.Substring(0, 1) + named.Substring(1).ToLower();
+    return $"In the mail {spoken}";
+  }
+
+  /// "product-page" → "Product page".
+  internal static string Titled(string name) {
+    var spaced = name.Replace("-", " ").Replace("_", " ");
+    return spaced.Length == 0 ? spaced : spaced.Substring(0, 1).ToUpper() + spaced.Substring(1);
+  }
+
+  /// A block's words in a line — its first text value, or how many values it has.
+  /// Where a region is: "On /" — or "One page per address — /c/{slug}". The address is DATA handed in, not words to translate.
+  internal static string WhereItIs(string page, bool keyed) {
+    return keyed ? $"One page per address — {page}" : $"On {page}";
+  }
+
+  /// What staff wrote, shown as they wrote it. Their words are DATA — already kept per language by the platform — so they
+  /// are handed to the page through here rather than read straight off a value, which would make every value of that
+  /// shape a text of the app's own to translate (a colour's name, a page's address).
+  internal static string Said(string? words) {
+    return words ?? "";
+  }
+
+  /// "Previewing Christmas as of 24 Dec 2026, with drafts".
+  internal static string PreviewSentence(SiteLookView look) {
+    var version = look.Version;
+    if (look.At == null) {
+      return look.WithDrafts ? $"Previewing {version} as it is now, with drafts" : $"Previewing {version} as it is now";
+    }
+    var day = look.At.Value.ToString("d MMM yyyy");
+    return look.WithDrafts ? $"Previewing {version} as of {day}, with drafts" : $"Previewing {version} as of {day}";
+  }
+}

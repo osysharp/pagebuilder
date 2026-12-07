@@ -1,0 +1,163 @@
+namespace Osysharp.PageBuilder;
+
+using Osysharp.Blocks;
+
+/// One placed block's fields — each as its parameter's type has it: words, a number, on or off, one of a list, one of
+/// the theme's colours, a picture, a page, a row — and the dates it shows between.
+[Composable]
+internal component PagesInspector(DraftBlockView block, BlockSpec spec, SiteSpec site, string language, Action changed) {
+  string editing = "";
+  string text = "";
+  Guid? words = null;
+  string problem = "";
+  List<BlockChoice> rows = [];
+  DateOnly? from = null;
+  DateOnly? until = null;
+
+  on mount {
+    from = block.ShowFrom == null ? null : DateOnly.FromDateTime(block.ShowFrom.Value);
+    until = block.ShowUntil == null ? null : DateOnly.FromDateTime(block.ShowUntil.Value);
+    foreach (var p in spec.Params.Where(p => p.Kind == BlockParamKind.Row)) { rows.AddRange(BlockChoices(p.Entity)); }
+  }
+
+  action Edit(BlockParam p) {
+    editing = p.Name;
+    problem = "";
+    text = PagesEditing.TextOf(block, p.Name) ?? "";
+    // Formatted words get the editor the mail desk uses, over a scratch row of this person's.
+    words = p.Kind == BlockParamKind.Markdown ? PagesWordsDraft.Open(block.Id, p.Name, language, text) : null;
+  }
+  action Cancel() {
+    if (words != null) { PagesWordsDraft.Drop(words.Value); }
+    words = null;
+    editing = "";
+    problem = "";
+  }
+  action SaveWords() {
+    var refusal = PagesWordsDraft.Save(words!.Value);
+    if (refusal != "") { problem = refusal; return; }
+    words = null;
+    editing = "";
+    problem = "";
+    changed();
+  }
+  action Put(BlockValue v) {
+    var refusal = SaveBlockValue(block.Id, language, v);
+    if (refusal != "") { problem = refusal; return; }
+    editing = "";
+    problem = "";
+    changed();
+  }
+  action SaveText(BlockParam p) { Put(new BlockValue { Name = p.Name, Text = text }); }
+  action Choose(BlockParam p, string value) { Put(new BlockValue { Name = p.Name, Text = value }); }
+  action ChooseRow(BlockParam p, BlockChoice c) { Put(new BlockValue { Name = p.Name, Ref = Guid.Parse(c.Value) }); }
+  action SaveDates() {
+    var refusal = DateBlock(block.Id, from == null ? null : from.Value.ToDateTime(TimeOnly.MinValue),
+      until == null ? null : until.Value.ToDateTime(TimeOnly.MinValue));
+    if (refusal != "") { problem = refusal; return; }
+    problem = "";
+    changed();
+  }
+
+  render {
+    Stack(gap: 4, label: $"{spec.Label}: its fields") {
+      if (spec.Hint != "") { Text(spec.Hint, color: Colors.TextMuted, fontSize: FontSize.Label); }
+      if (problem != "") { Alert(problem, tone: Tone.Danger); }
+      foreach (var p in spec.Params) {
+        var value = PagesEditing.TextOf(block, p.Name);
+        Stack(gap: 2, label: $"The {p.Label} field") {
+          Row(justify: Justify.Between, align: Align.Center, gap: 2) {
+            Text(p.Required ? p.Label : p.Label + " (optional)", fontWeight: FontWeight.Semibold, fontSize: FontSize.Label);
+            if (editing != p.Name && (p.Kind == BlockParamKind.Text || p.Kind == BlockParamKind.Markdown || p.Kind == BlockParamKind.Number
+                || p.Kind == BlockParamKind.Decimal || p.Kind == BlockParamKind.Link)) {
+              Button("Change", onPress: () => Edit(p), size: Size.Sm, tone: Tone.Ghost);
+            }
+          }
+          if (p.Hint != "") { Text(p.Hint, fontSize: FontSize.Label, color: Colors.TextMuted); }
+          if (editing == p.Name) {
+            if (p.Kind == BlockParamKind.Markdown && words != null) {
+              Text(p.MaxLength > 0 ? $"Written in Markdown — at most {p.MaxLength} characters." : "Written in Markdown.",
+                   fontSize: FontSize.Label, color: Colors.TextMuted);
+              // A few lines tall — a block's words are a paragraph, not a document; it scrolls past that.
+              Box(borderW: 1, border: Colors.Border, rounded: Radius.Md, bg: Colors.Surface, h: "16rem", overflowY: Overflow.Auto,
+                  label: $"{p.Label} — the editor") {
+                MarkdownEditor(ownerType: "PagesWordsDraft", ownerId: words.Value, property: "Body", density: compact);
+              }
+              Row(gap: 2) {
+                // Not "Save": the editor has a Save of its own, which keeps the draft — this one puts the words on the block.
+                Button("Use these words", onPress: SaveWords, size: Size.Sm, tone: Tone.Primary);
+                Button("Cancel", onPress: Cancel, size: Size.Sm, tone: Tone.Ghost);
+              }
+            } else {
+              Field(p.Label, value: text, hint: p.MaxLength > 0 ? $"At most {p.MaxLength} characters." : p.Kind == BlockParamKind.Link ? "A page of the shop, like /coffee, or https://…" : "");
+              Row(gap: 2) {
+                Button("Save", onPress: () => SaveText(p), size: Size.Sm, tone: Tone.Primary);
+                Button("Cancel", onPress: Cancel, size: Size.Sm, tone: Tone.Ghost);
+              }
+            }
+          } else if (p.Kind == BlockParamKind.Switch) {
+            Row(gap: 1, role: UiRole.Group, label: p.Label) {
+              Button("On", onPress: () => Choose(p, "true"), size: Size.Sm, tone: value == "true" ? Tone.Primary : Tone.Default);
+              Button("Off", onPress: () => Choose(p, "false"), size: Size.Sm, tone: value == "false" ? Tone.Primary : Tone.Default);
+            }
+          } else if (p.Kind == BlockParamKind.Choice) {
+            Row(gap: 1, wrap: Wrapping.Wrap, role: UiRole.Group, label: p.Label) {
+              foreach (var c in p.Choices) {
+                Button(c.Label, onPress: () => Choose(p, c.Value), size: Size.Sm, tone: value == c.Value ? Tone.Primary : Tone.Default);
+              }
+            }
+          } else if (p.Kind == BlockParamKind.Color) {
+            // Each of the theme's colours ONCE, by the theme's own name for it — only the grounds for a field the block
+            // paints a background with, only the inks for one it sets words in.
+            Box(display: Display.Grid, cols: "repeat(auto-fill, minmax(8.5rem, 1fr))", gap: 2, role: UiRole.RadioGroup, label: p.Label) {
+              foreach (var c in ColorsFor(site, p)) {
+                var on = value == c.Value || (value != null && c.Aliases.Contains(value));
+                Pressable(onClick: () => Choose(p, c.Value), role: UiRole.Radio, checked: on, label: $"{p.Label}: {c.Label}",
+                          display: Display.Flex, align: Align.Center, gap: 2, px: 2, py: 2, minH: Length.TouchDense, textAlign: TextAlign.Left,
+                          bg: Colors.Surface, color: Colors.OnSurface, borderW: on ? 2 : 1, border: on ? Colors.Primary : Colors.Border,
+                          rounded: Radius.Md) {
+                  Box(w: "22px", h: "22px", shrink: 0, rounded: Radius.Circle, bg: "var(--colors-" + c.Value.ToLower() + ")",
+                      borderW: 1, border: Colors.Border);
+                  Text(c.Label, fontSize: FontSize.Label, fontWeight: on ? FontWeight.Semibold : FontWeight.Regular);
+                }
+              }
+            }
+          } else if (p.Kind == BlockParamKind.Picture) {
+            Row(gap: 2, wrap: Wrapping.Wrap, role: UiRole.Group, label: p.Label) {
+              foreach (var pic in site.Pictures) {
+                Pressable(onClick: () => Choose(p, pic.Value), label: $"{p.Label}: {pic.Label}") {
+                  Image(picture: pic.Value, alt: pic.Label, w: "72px", h: "54px", objectFit: ObjectFit.Cover, rounded: Radius.Sm,
+                        borderW: value == pic.Value ? 3 : 0, border: Colors.Primary);
+                }
+              }
+              if (value != null && value != "" && !site.Pictures.Any(x => x.Value == value)) {
+                Image(picture: value, alt: "The uploaded picture", w: "72px", h: "54px", objectFit: ObjectFit.Cover, rounded: Radius.Sm,
+                      borderW: 3, border: Colors.Primary);
+              }
+              PagesPictureUpload(block.Id, p.Name, changed);
+            }
+          } else if (p.Kind == BlockParamKind.Row) {
+            Row(gap: 1, wrap: Wrapping.Wrap, role: UiRole.Group, label: p.Label) {
+              foreach (var c in rows) {
+                Button(c.Label, onPress: () => ChooseRow(p, c), size: Size.Sm, tone: PagesEditing.PickedRefOf(block, p.Name) == c.Value ? Tone.Primary : Tone.Default);
+              }
+            }
+          } else if (p.Kind == BlockParamKind.Markdown) {
+            Box(px: 3, py: 2, bg: Colors.Muted, rounded: Radius.Sm) { Markdown(PagesDeskWords.Said(value)); }
+          } else {
+            Text(value == null || value == "" ? "—" : PagesDeskWords.Said(value), color: value == null || value == "" ? Colors.TextMuted : Colors.OnSurface);
+          }
+        }
+      }
+      Stack(gap: 2, borderTW: 1, border: Colors.Border, pt: 3, label: "Dates") {
+        Text("When it shows", fontWeight: FontWeight.Semibold, fontSize: FontSize.Label);
+        Row(gap: 3, align: Align.End, wrap: Wrapping.Wrap) {
+          DatePicker("Shows from", value: from, clearable: true, placeholder: "From the start");
+          DatePicker("Shows until", value: until, clearable: true, placeholder: "For as long as the page");
+          Button("Save the dates", onPress: SaveDates, size: Size.Sm);
+        }
+        Text("It is gone from the morning of its last date.", fontSize: FontSize.Label, color: Colors.TextMuted);
+      }
+    }
+  }
+}

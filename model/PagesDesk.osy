@@ -1,0 +1,341 @@
+namespace Osysharp.PageBuilder;
+
+using Osysharp.Blocks;
+
+// The page desk — one component an app puts on a staff page:
+//
+//     [Route("/staff/pages")] [Authorize(IsStaff)] component StaffPages() { render { PagesDesk(); } }
+//
+// Three things, top to bottom: the site's VERSIONS (Everyday, Christmas…) — which is live, which is scheduled, the
+// theme variant and LOOK each wears (the whole design, from the looks the app installs; what a look
+// has no design for is listed before a version switches to it), and a preview of the whole site as one would look on a
+// date; the REGIONS the app declares,
+// each with what it shows now — its pages', and its MAILS' (the words a confirmation greets with,
+// and what staff place beside them); and, for the region being arranged, its blocks — added, moved, filled in and
+// published — beside the real page, at a phone's width or a wide screen's, or beside the mail itself as the mail
+// renderer writes it: at a phone's width, a wide reading pane's, and its plain-text twin.
+//
+// ⚑ WHO MAY USE IT IS THE APP'S TO SAY: it reads and writes `Osysharp.Blocks`' tables, which grant staff nothing until
+//   the app does (see that package). A caller without the grant sees an empty desk and can change nothing.
+
+/// The page desk: the site's versions, its regions, and the region being arranged beside its live page.
+[Composable]
+public component PagesDesk() {
+  List<BlockSpec> types = [];
+  List<RegionSpec> regions = [];
+  SiteSpec site = new SiteSpec();
+  // A site's versions are a few the staff name; the first hundred, and their arrangements.
+  live var versions = SiteVersion.OrderBy(v => v.Name).Take(100).ToList();
+  live var versionIds = versions.Select(v => v.Id).ToList();
+  live var arrangements = RegionArrangement.Include(a => a.Version).Where(a => versionIds.Contains(a.Version.Id)).ToList();
+  Guid? versionId = null;
+  // The region being arranged ("" when none), its key (a campaign page's slug), and the page it is on.
+  string arranging = "";
+  string arrangingKey = "";
+  string arrangingPage = "";
+  bool arrangingMail = false;
+  List<string> arrangingAllow = [];
+  string note = "";
+  bool noteIsProblem = false;
+  bool naming = false;
+  string newName = "";
+  DateOnly? liveFrom = null;
+  DateOnly? liveUntil = null;
+  DateOnly? previewOn = null;
+  bool withDrafts = true;
+  string newPage = "";
+  string newPageFor = "";
+  // A look a version is about to switch to, and what would not come along — shown before the switch, never after it.
+  string switchingTo = "";
+  List<string> leftBehind = [];
+
+  on mount {
+    types = BlockTypes();
+    regions = SiteRegions();
+    site = SiteOffers();
+    var main = MainVersion();
+    versionId = main.Id;
+  }
+
+  action Pick(SiteVersion v) {
+    versionId = v.Id;
+    liveFrom = v.LiveFrom == null ? null : DateOnly.FromDateTime(v.LiveFrom.Value);
+    liveUntil = v.LiveUntil == null ? null : DateOnly.FromDateTime(v.LiveUntil.Value);
+    arranging = "";
+    Tell("", false);
+  }
+  action Tell(string words, bool problem) { note = words; noteIsProblem = problem; }
+  action StartNaming() { naming = true; newName = ""; }
+  action StopNaming() { naming = false; }
+  action Duplicate() {
+    if (versionId == null) { return; }
+    try {
+      versionId = DuplicateVersion(versionId.Value, newName);
+      // The copy is another version, so an open region editor is closed — as picking a version does. Left open it
+      // went on editing the ORIGINAL's draft under the copy's name.
+      arranging = "";
+      naming = false;
+      liveFrom = null;
+      liveUntil = null;
+      Tell($"{newName.Trim()} is a copy — nobody sees it until you switch it on or schedule it.", false);
+    } catch (ValidationException e) {
+      Tell(e.Message, true);
+    }
+  }
+  action MakeLive(SiteVersion v) {
+    MakeMainVersion(v.Id);
+    liveFrom = null;
+    liveUntil = null;
+    Tell($"{v.Name} is live now — customers see it whenever no scheduled version is.", false);
+  }
+  action SaveSchedule(SiteVersion v) {
+    var refusal = ScheduleVersion(v.Id, liveFrom == null ? null : liveFrom.Value.ToDateTime(TimeOnly.MinValue),
+      liveUntil == null ? null : liveUntil.Value.ToDateTime(TimeOnly.MinValue));
+    if (refusal != "") { Tell(refusal, true); return; }
+    Tell(liveFrom == null ? $"{v.Name} is not scheduled." : $"{v.Name} is scheduled.", false);
+  }
+  action Wear(SiteVersion v, string variant) {
+    var refusal = SetThemeVariant(v.Id, variant);
+    Tell(refusal == "" ? (variant == "" ? $"{v.Name} wears the theme itself." : $"{v.Name} wears the {variant} variant.") : refusal, refusal != "");
+  }
+  action Dress(SiteVersion v, string look) {
+    switchingTo = "";
+    leftBehind = [];
+    var behind = LookLeavesBehind(v.Id, look);
+    if (behind.Count > 0) {
+      // Nothing is dropped silently: say what the look has no design for, and switch only when staff say so.
+      switchingTo = look;
+      leftBehind = behind;
+      Tell("", false);
+      return;
+    }
+    Switch(v, look);
+  }
+  action Switch(SiteVersion v, string look) {
+    var refusal = SetLook(v.Id, look);
+    switchingTo = "";
+    leftBehind = [];
+    var name = PagesDeskWords.LookName(site, look);
+    Tell(refusal == "" ? $"{v.Name} wears {name} — the same words and photographs, drawn in its design." : refusal, refusal != "");
+  }
+  action KeepLook() { switchingTo = ""; leftBehind = []; }
+  action Preview(SiteVersion v) {
+    StartSitePreview(v.Id, previewOn == null ? null : previewOn.Value.ToDateTime(TimeOnly.MinValue), withDrafts);
+    Tell($"You are previewing {v.Name} — open the site to walk through it. Nobody else sees any of it.", false);
+  }
+  action StopPreview() {
+    StopSitePreview();
+    Tell("Back to the live site.", false);
+  }
+  action Arrange(RegionSpec r, string key) {
+    switchingTo = "";
+    arranging = r.Name;
+    arrangingKey = key;
+    arrangingPage = r.Keyed ? PagesEditing.PageFor(r.Page, key) : r.Page;
+    arrangingMail = r.Mail;
+    arrangingAllow = r.Allow;
+    Tell("", false);
+  }
+  action StartPage(RegionSpec r) { newPageFor = r.Name; newPage = ""; }
+  action MakePage(RegionSpec r) {
+    var slug = PagesEditing.Slug(newPage);
+    if (slug == "") { Tell("Give the page an address — letters and digits, like christmas-gifts.", true); return; }
+    newPageFor = "";
+    Arrange(r, slug);
+  }
+  action CloseEditor() { arranging = ""; }
+
+  render {
+    var current = versions.FirstOrDefault(v => v.Id == versionId);
+    // The look the version wears — its own, else the app's — and the regions as THAT look declares them.
+    var look = current == null ? site.DefaultLook : ((current.Look ?? "") == "" ? site.DefaultLook : current.Look ?? "");
+    var shown = PagesEditing.RegionsOfLook(regions, look);
+    Stack(gap: 6, w: "100%") {
+      PageHead("Pages", subtitle: "What each page shows, in which version of the site, and when.");
+      if (note != "") { Alert(note, tone: noteIsProblem ? Tone.Danger : Tone.Success); }
+
+      // ── the versions ─────────────────────────────────────────────────────────────────────────────────────────
+      Stack(gap: 3, label: "Versions") {
+        SectionLabel("Versions of the site");
+        Row(gap: 2, wrap: Wrapping.Wrap, align: Align.Center) {
+          foreach (var v in versions) {
+            Button(v.Name + " · " + PagesDeskWords.VersionState(v), onPress: () => Pick(v), size: Size.Sm,
+                   tone: v.Id == versionId ? Tone.Primary : Tone.Default);
+          }
+          Button("New version", onPress: StartNaming, size: Size.Sm, tone: Tone.Ghost);
+        }
+        if (naming && current != null) {
+          Row(gap: 2, align: Align.End, wrap: Wrapping.Wrap) {
+            Box(minW: "16rem") { Field("Name of the new version", value: newName, placeholder: "Christmas", hint: $"A copy of {current.Name}, unpublished."); }
+            Button("Make the copy", onPress: Duplicate, tone: Tone.Primary);
+            Button("Cancel", onPress: StopNaming, tone: Tone.Ghost);
+          }
+        }
+        if (current != null) {
+          Card(current.Name, subtitle: PagesDeskWords.VersionSentence(current)) {
+            Stack(gap: 4) {
+              if (!current.IsMain) {
+                Row(gap: 3, align: Align.End, wrap: Wrapping.Wrap, label: "Schedule") {
+                  DatePicker("Live from", value: liveFrom, clearable: true);
+                  DatePicker("Live until", value: liveUntil, clearable: true);
+                  Button("Save the schedule", onPress: () => SaveSchedule(current));
+                  Button("Make it live now", onPress: () => MakeLive(current), tone: Tone.Primary);
+                }
+                Text("It is live from the morning of its first date until the morning of its last.", fontSize: FontSize.Label,
+                     color: Colors.TextMuted);
+              }
+              if (site.Looks.Count > 0) {
+                Stack(gap: 2, label: "Look") {
+                  Row(gap: 2, align: Align.Center, wrap: Wrapping.Wrap) {
+                    Text("Look", color: Colors.TextMuted);
+                    foreach (var l in site.Looks) {
+                      Button(l.Label, onPress: () => Dress(current, l.Value), size: Size.Sm,
+                             tone: look == l.Value ? Tone.Primary : Tone.Default);
+                    }
+                  }
+                  foreach (var l in site.Looks.Where(x => x.Value == look && x.Hint != "")) {
+                    Text(l.Hint, fontSize: FontSize.Label, color: Colors.TextMuted);
+                  }
+                  if (switchingTo != "") {
+                    // Words from the warning ramp's own dark end: on its pale ground they read in every look, a dark one too.
+                    Stack(gap: 2, p: 3, bg: Colors.Warning.Subtle, color: Colors.Warning[900], borderW: 1, border: Colors.Warning,
+                          rounded: Radius.Md, role: UiRole.Status, label: "What will not come along") {
+                      Text($"{PagesDeskWords.LookName(site, switchingTo)} has no design for {(leftBehind.Count == 1 ? "this" : "these")}. "
+                           + "They stay in the arrangement and are not shown while the version wears it:",
+                           fontWeight: FontWeight.Semibold);
+                      foreach (var line in leftBehind) { Text("· " + line); }
+                      Row(gap: 2) {
+                        Button($"Switch to {PagesDeskWords.LookName(site, switchingTo)}", onPress: () => Switch(current, switchingTo), tone: Tone.Primary);
+                        Button($"Keep {PagesDeskWords.LookName(site, look)}", onPress: KeepLook, tone: Tone.Ghost);
+                      }
+                    }
+                  }
+                }
+              }
+              if (site.ThemeVariants.Count > 0) {
+                Row(gap: 2, align: Align.Center, wrap: Wrapping.Wrap, label: "Theme") {
+                  Text("Wears", color: Colors.TextMuted);
+                  Button("The theme", onPress: () => Wear(current, ""), size: Size.Sm,
+                         tone: (current.ThemeVariant ?? "") == "" ? Tone.Primary : Tone.Default);
+                  foreach (var variant in site.ThemeVariants) {
+                    Button(PagesDeskWords.Titled(variant), onPress: () => Wear(current, variant), size: Size.Sm,
+                           tone: current.ThemeVariant == variant ? Tone.Primary : Tone.Default);
+                  }
+                }
+              }
+              Row(gap: 3, align: Align.End, wrap: Wrapping.Wrap, label: "Preview the whole site") {
+                DatePicker("As of", value: previewOn, clearable: true, placeholder: "Today");
+                Switch("With drafts", value: withDrafts);
+                Button($"Preview {current.Name}", onPress: () => Preview(current));
+                Link(href: "/", label: "Open the site") { Text("Open the site", color: Colors.Primary, fontWeight: FontWeight.Semibold); }
+                Button("Stop previewing", onPress: StopPreview, tone: Tone.Ghost);
+              }
+            }
+          }
+        }
+      }
+
+      // ── the site's frame: the menu, the strip across the top, the footer — on every page ──────────────────────────
+      if (current != null && arranging == "" && shown.Any(r => r.Frame)) {
+        Stack(gap: 0, label: "The site's frame") {
+          SectionLabel("Around every page");
+          foreach (var r in shown.Where(r => r.Frame).OrderBy(r => r.Menu ? 0 : 1).ToList()) {
+            var mine = arrangements.Where(a => a.Region == r.Name && a.Version.Id == current.Id).ToList();
+            Stack(gap: 2, py: 3, borderTW: 1, border: Colors.Border, label: PagesDeskWords.Titled(r.Name)) {
+              Row(justify: Justify.Between, align: Align.Center, gap: 3, wrap: Wrapping.Wrap) {
+                Stack(gap: 1) {
+                  Text(PagesDeskWords.Titled(r.Name), fontWeight: FontWeight.Semibold);
+                  Text(r.Menu ? "A list of links, on every page" : "On every page", fontSize: FontSize.Label, color: Colors.TextMuted);
+                }
+                Row(gap: 2, align: Align.Center) {
+                  Badge(PagesDeskWords.RegionState(mine, "-"), tone: mine.Any(a => a.Key == "-" && a.Stage == ArrangementStage.Draft) ? Tone.Warning : Tone.Default);
+                  Button(r.Menu ? "Edit" : "Arrange", onPress: () => Arrange(r, ""), size: Size.Sm, tone: Tone.Primary);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // ── the regions ──────────────────────────────────────────────────────────────────────────────────────────
+      if (current != null && arranging == "") {
+        Stack(gap: 0, label: "Regions") {
+          SectionLabel("What each page shows");
+          if (!shown.Any(r => !r.Mail && !r.Frame)) { EmptyState("No regions yet", body: "A page gets one with `Region(\"name\", allow: [...])` in its code."); }
+          foreach (var r in shown.Where(r => !r.Mail && !r.Frame).ToList()) {
+            var mine = arrangements.Where(a => a.Region == r.Name && a.Version.Id == current.Id).ToList();
+            Stack(gap: 2, py: 3, borderTW: 1, border: Colors.Border, label: PagesDeskWords.Titled(r.Name)) {
+              Row(justify: Justify.Between, align: Align.Center, gap: 3, wrap: Wrapping.Wrap) {
+                Stack(gap: 1) {
+                  Text(PagesDeskWords.Titled(r.Name), fontWeight: FontWeight.Semibold);
+                  Text(PagesDeskWords.WhereItIs(r.Page, r.Keyed), fontSize: FontSize.Label, color: Colors.TextMuted);
+                }
+                if (!r.Keyed) {
+                  Row(gap: 2, align: Align.Center) {
+                    Badge(PagesDeskWords.RegionState(mine, "-"), tone: mine.Any(a => a.Key == "-" && a.Stage == ArrangementStage.Draft) ? Tone.Warning : Tone.Default);
+                    Button("Arrange", onPress: () => Arrange(r, ""), size: Size.Sm, tone: Tone.Primary);
+                  }
+                } else {
+                  Button("New page", onPress: () => StartPage(r), size: Size.Sm);
+                }
+              }
+              if (r.Keyed) {
+                foreach (var key in mine.Select(a => a.Key).Distinct().OrderBy(k => k).ToList()) {
+                  Row(justify: Justify.Between, align: Align.Center, gap: 3, pl: 4, label: key) {
+                    Text(PagesEditing.PageFor(r.Page, key), fontFamily: Font.Mono, fontSize: FontSize.Label);
+                    Row(gap: 2, align: Align.Center) {
+                      Badge(PagesDeskWords.RegionState(mine, key), tone: mine.Any(a => a.Key == key && a.Stage == ArrangementStage.Draft) ? Tone.Warning : Tone.Default);
+                      Button("Arrange", onPress: () => Arrange(r, key), size: Size.Sm);
+                    }
+                  }
+                }
+                if (newPageFor == r.Name) {
+                  Row(gap: 2, align: Align.End, wrap: Wrapping.Wrap, pl: 4) {
+                    Box(minW: "16rem") { Field("Address of the new page", value: newPage, placeholder: "christmas-gifts"); }
+                    Button("Make the page", onPress: () => MakePage(r), tone: Tone.Primary);
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      // ── the mails ─────────────────────────────────────────────────────────────────────────────────────────────
+      // A mail's region is arranged like a page's, in the same versions of the site: a Christmas version's confirmation
+      // goes out while the Christmas site is live.
+      if (current != null && arranging == "" && shown.Any(r => r.Mail)) {
+        Stack(gap: 0, label: "Mails") {
+          SectionLabel("What each mail says");
+          foreach (var r in shown.Where(r => r.Mail).ToList()) {
+            var mine = arrangements.Where(a => a.Region == r.Name && a.Version.Id == current.Id).ToList();
+            Stack(gap: 2, py: 3, borderTW: 1, border: Colors.Border, label: PagesDeskWords.Titled(r.Name)) {
+              Row(justify: Justify.Between, align: Align.Center, gap: 3, wrap: Wrapping.Wrap) {
+                Stack(gap: 1) {
+                  Text(PagesDeskWords.Titled(r.Name), fontWeight: FontWeight.Semibold);
+                  Text(PagesDeskWords.InTheMail(r.Page), fontSize: FontSize.Label, color: Colors.TextMuted);
+                }
+                Row(gap: 2, align: Align.Center) {
+                  Badge(PagesDeskWords.RegionState(mine, "-"), tone: mine.Any(a => a.Key == "-" && a.Stage == ArrangementStage.Draft) ? Tone.Warning : Tone.Default);
+                  Button("Arrange", onPress: () => Arrange(r, ""), size: Size.Sm, tone: Tone.Primary);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // ── the region being arranged ────────────────────────────────────────────────────────────────────────────
+      if (current != null && arranging != "") {
+        if (shown.Any(r => r.Name == arranging && r.Menu)) {
+          PagesMenuEditor(current.Id, arranging, CloseEditor);
+        } else {
+          // `key:` — the editor opens its region's draft ON MOUNT, so it is one instance per region and key: if the region
+          // ever changes while it is open (today the list is hidden while arranging), it starts over rather than keeping
+          // the previous region's draft.
+          PagesRegionEditor(current.Id, arranging, arrangingKey, arrangingPage, types, arrangingAllow, site, CloseEditor, mail: arrangingMail,
+                            look: look, key: arranging + "/" + arrangingKey);
+        }
+      }
+    }
+  }
+}

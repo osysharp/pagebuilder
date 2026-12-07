@@ -165,3 +165,83 @@ void words_are_kept_per_language() {
     Assert.Equal("Coffee roasted on Tuesdays", DraftOf(draft, "en").Blocks[0].Values.Single(v => v.Name == "title").Text);
   }
 }
+
+// The four functions the desk's own page calls from the browser are doors any signed-in person can knock on: each checks
+// in its body that the caller arranges the pages, before it reads or writes anything (PLATFORM-1144).
+[Test(Cafe)]
+void a_person_who_may_not_edit_the_page_is_refused_by_its_draft_and_picture_doors() {
+  Guid draft = Guid.Empty;
+  Guid placed = Guid.Empty;
+  Guid annasWords = Guid.Empty;
+  runas (Anna) {
+    draft = EditRegion(MainVersion().Id, "front", "");
+    placed = AddBlock(draft, "Headline", 0);
+    annasWords = PagesWordsDraft.Open(placed, "body", "en", "Come in for a cup.");
+  }
+  runas (Olle) {
+    var opened = Assert.Throws<NotAuthorized>(() => PagesWordsDraft.Open(placed, "body", "en", "Olle was here."));
+    Assert.Contains("arranges the site's pages", opened.Message);
+    Assert.Throws<NotAuthorized>(() => PagesWordsDraft.Save(annasWords));
+    Assert.Throws<NotAuthorized>(() => PagesWordsDraft.Drop(annasWords));
+    Assert.Throws<NotAuthorized>(() => PagesEditing.UploadPicture(placed, "photo", "olle.jpg"));
+    // Olle has no scratch row of his own either.
+    Assert.Equal(0, PagesWordsDraft.Count());
+  }
+  runas (Anna) {
+    // Anna's words are still hers, as she wrote them, and the block took nothing of Olle's.
+    Assert.Equal("Come in for a cup.", $"{PagesWordsDraft.Single(d => d.Id == annasWords).Body}".Trim());
+    var block = DraftOf(draft, "en").Blocks.Single(b => b.Id == placed);
+    Assert.False(block.Values.Any(v => (v.Text ?? "").Contains("Olle") || (v.Text ?? "").Contains("/pages/")));
+    // And the desk's editor still saves for her.
+    Assert.Equal("", PagesWordsDraft.Save(annasWords));
+    Assert.Equal("Come in for a cup.", DraftOf(draft, "en").Blocks.Single(b => b.Id == placed).Values.Single(v => v.Name == "body").Text);
+  }
+}
+
+// A picture upload publishes ONLY the caller's own fresh upload (PLATFORM-1148): the path comes from the browser, so an
+// arranger who names any other file in the app's store — a private one, or another person's upload — has nothing copied
+// into the public store, where every visitor could fetch it.
+[Test(Cafe)]
+void a_picture_upload_publishes_only_the_callers_own_fresh_upload() {
+  File.WriteAllBytes("private/not-for-the-public.png", [137, 80, 78, 71, 13, 10, 26, 10]);
+  var ollesUpload = "";
+  runas (Olle) { ollesUpload = File.SaveUpload("olle.png", [137, 80, 78, 71, 13, 10, 26, 10]); }
+  runas (Anna) {
+    var draft = EditRegion(MainVersion().Id, "front", "");
+    var placed = AddBlock(draft, "Headline", 0);
+    Assert.Equal("Upload the picture again, from this page.", PagesEditing.UploadPicture(placed, "photo", "private/not-for-the-public.png"));
+    Assert.Equal("Upload the picture again, from this page.", PagesEditing.UploadPicture(placed, "photo", ollesUpload));
+    Assert.Equal(0, File.EnumerateFiles("public/pages").Count);
+    Assert.False(DraftOf(draft, "en").Blocks.Single(b => b.Id == placed).Values.Any(v => (v.Text ?? "").Contains("/pages/")));
+
+    // Her own upload, just made, is published and becomes the block's picture — once: the upload is used up.
+    var mine = File.SaveUpload("terrace.png", [137, 80, 78, 71, 13, 10, 26, 10]);
+    Assert.Equal("", PagesEditing.UploadPicture(placed, "photo", mine));
+    var published = File.EnumerateFiles("public/pages");
+    Assert.Equal(1, published.Count);
+    Assert.Equal(File.Url($"{published[0]}"), DraftOf(draft, "en").Blocks.Single(b => b.Id == placed).Values.Single(v => v.Name == "photo").Text);
+    Assert.False(File.Exists(mine));
+    Assert.Equal("Upload the picture again, from this page.", PagesEditing.UploadPicture(placed, "photo", mine));
+  }
+}
+
+// A scratch draft is made only by someone who arranges the pages (PLATFORM-1148): the entity's create rule matches its
+// doors, so a signed-in customer cannot write one straight through the data API either.
+[Test(Cafe)]
+void only_an_arranger_makes_a_scratch_draft() {
+  Guid placed = Guid.Empty;
+  runas (Anna) { placed = AddBlock(EditRegion(MainVersion().Id, "front", ""), "Headline", 0); }
+  runas (Olle) {
+    Assert.Denied(() => {
+      new PagesWordsDraft { Placed = placed, Param = "body", Language = "en", Body = "Olle was here." };
+      UnitOfWork.Commit();
+    });
+  }
+  // Nothing of Olle's was stored: he may read his own scratch rows, and has none.
+  runas (Olle) { Assert.Equal(0, PagesWordsDraft.Count()); }
+  runas (Anna) {
+    new PagesWordsDraft { Placed = placed, Param = "body", Language = "en", Body = "Anna's words." };
+    UnitOfWork.Commit();
+    Assert.Equal(1, PagesWordsDraft.Count());
+  }
+}

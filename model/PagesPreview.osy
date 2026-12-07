@@ -1,0 +1,33 @@
+namespace Osysharp.PageBuilder;
+
+/// The page the region is on, live, in a frame of its own — at a phone's width or a wide screen's.
+[Composable]
+internal component PagesPreview(string page) {
+  bool wide = false;
+  string address = "";
+  on mount { address = page.Contains("{") ? "" : page; }
+  render {
+    Stack(gap: 2, label: "Preview") {
+      Row(justify: Justify.Between, align: Align.Center, gap: 2, wrap: Wrapping.Wrap) {
+        Row(gap: 1) {
+          Button("Phone", onPress: () => { wide = false; }, size: Size.Sm, tone: wide ? Tone.Ghost : Tone.Primary);
+          Button("Wide", onPress: () => { wide = true; }, size: Size.Sm, tone: wide ? Tone.Primary : Tone.Ghost);
+        }
+        Box(minW: "12rem") { Field("Page", value: address, hint: page.Contains("{") ? "Type the address of one of these pages." : ""); }
+      }
+      if (address != "") {
+        if (wide) {
+          // A wide screen, drawn at half size so the whole width fits beside the blocks.
+          Box(w: "640px", maxW: "100%", h: "400px", overflow: Overflow.Hidden, borderW: 1, border: Colors.Border, rounded: Radius.Md) {
+            PageFrame(address, title: "The page, on a wide screen", w: "1280px", h: "800px", scale: 0.5, transformOrigin: "top left",
+                      borderW: 0);
+          }
+        } else {
+          Box(w: "390px", maxW: "100%", h: "760px", overflow: Overflow.Hidden, borderW: 1, border: Colors.Border, rounded: Radius.Lg) {
+            PageFrame(address, title: "The page, on a phone", w: "390px", h: "760px", borderW: 0);
+          }
+        }
+      }
+    }
+  }
+}
